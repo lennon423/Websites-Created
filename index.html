@@ -227,8 +227,8 @@
                 <!-- Helpful Info Note -->
                 <div class="mt-6 pt-5 border-t border-slate-100 flex items-start gap-2.5 text-xs text-slate-500">
                     <i data-lucide="shield-check" class="w-4 h-4 text-slate-400 shrink-0 mt-0.5"></i>
-                    <p id="storageHelpText">
-                        Connect a Google Sheet in the top bar so check-ins from phones sync here automatically. Click <strong class="text-slate-700">Download Excel (.xlsx)</strong> anytime to export.
+                    <p>
+                        All check-ins are saved automatically in your browser. Click <strong class="text-slate-700">Download Excel (.xlsx)</strong> at any time to export the spreadsheet.
                     </p>
                 </div>
             </section>
@@ -239,12 +239,12 @@
                 <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h2 class="text-lg font-bold text-slate-900">Live Attendance Log</h2>
-                        <p id="syncSubtext" class="text-xs text-slate-500 mt-0.5">Real-time list of checked-in participants</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Real-time list of checked-in participants</p>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2">
                         <!-- Search Box -->
-                        <div class="relative flex-1 sm:w-48">
+                        <div class="relative flex-1 sm:w-56">
                             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                                 <i data-lucide="search" class="w-4 h-4"></i>
                             </div>
@@ -255,11 +255,6 @@
                                 class="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all"
                             >
                         </div>
-
-                        <!-- Manual Sync Button -->
-                        <button id="syncNowBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition-colors" title="Sync now with Google Sheet">
-                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                        </button>
 
                         <!-- CSV Quick Export -->
                         <button id="exportCsvBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors" title="Download as CSV">
@@ -299,7 +294,7 @@
                         </div>
                         <h3 class="text-sm font-semibold text-slate-800">No attendees checked in yet</h3>
                         <p class="text-xs text-slate-500 mt-1 max-w-xs mx-auto">
-                            Once someone fills out the check-in form on their phone or this screen, their name and timestamp will appear here immediately.
+                            Once someone fills out the check-in form on the left, their name and timestamp will appear here immediately.
                         </p>
                     </div>
 
@@ -313,63 +308,8 @@
         </div>
     </main>
 
-    <!-- Cloud Sync Configuration Modal -->
-    <div id="cloudModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-100 fade-in relative">
-            <button id="closeCloudModalBtn" type="button" class="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
-
-            <div class="flex items-center gap-3 mb-3">
-                <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-                    <i data-lucide="cloud" class="w-5 h-5"></i>
-                </div>
-                <div>
-                    <h3 class="text-lg font-bold text-slate-900">Google Sheets Live Sync</h3>
-                    <p class="text-xs text-slate-500">Sync check-ins across phones and computers automatically</p>
-                </div>
-            </div>
-
-            <p class="text-xs text-slate-600 leading-relaxed mb-4">
-                Paste your Google Apps Script Web App URL below. Once saved, clicking <strong>Show QR Code</strong> automatically embeds a compact sync ID into the QR link so attendees' phones write straight to your Google Sheet.
-            </p>
-
-            <label for="scriptUrlInput" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                Google Apps Script Web App URL
-            </label>
-            <input
-                type="url"
-                id="scriptUrlInput"
-                placeholder="https://script.google.com/macros/s/.../exec"
-                class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            >
-
-            <!-- Connection Test Status Box -->
-            <div id="cloudTestStatus" class="hidden mt-3 rounded-xl p-3 text-xs font-medium"></div>
-
-            <div class="mt-5 flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-1.5">
-                    <button id="disconnectCloudBtn" type="button" class="px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-xl transition-colors">
-                        Disconnect
-                    </button>
-                    <button id="testCloudBtn" type="button" class="px-3 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition-colors">
-                        Test Connection
-                    </button>
-                </div>
-                <div class="flex items-center gap-2">
-                    <button id="cancelCloudBtn" type="button" class="px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
-                        Cancel
-                    </button>
-                    <button id="saveCloudUrlBtn" type="button" class="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition-colors">
-                        Save & Sync Now
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- Custom Confirmation Modal (Replaces browser confirm/alert) -->
-    <div id="confirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div id="confirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
         <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-100 fade-in">
             <div class="flex items-center gap-3 text-rose-600 mb-3">
                 <div class="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center shrink-0">
@@ -392,7 +332,7 @@
     </div>
 
     <!-- QR Code Display & Poster Modal -->
-    <div id="qrModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm overflow-y-auto">
+    <div id="qrModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
         <div id="qrModalCard" class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-100 fade-in relative my-auto">
             <!-- Close Button -->
             <button id="closeQrModalBtn" type="button" class="no-print absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors" title="Close QR Modal">
@@ -418,11 +358,11 @@
                 <div id="qrCodeContainer" class="w-[200px] h-[200px] flex items-center justify-center bg-white"></div>
             </div>
 
-            <!-- Local File Notice -->
+            <!-- Local File Notice (Shown automatically if opened via file:// or about:srcdoc) -->
             <div id="localFileNotice" class="hidden no-print mt-4 rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800 flex items-start gap-2">
                 <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
                 <span>
-                    You're viewing a local/preview URL. Paste your hosted link below (e.g., GitHub Pages) so phones can reach it.
+                    You're viewing a local/preview URL. Paste your hosted link below (e.g., GitHub Pages, Google Sites, or local Wi-Fi IP) so phones can reach it.
                 </span>
             </div>
 
@@ -430,10 +370,10 @@
             <div class="no-print mt-5">
                 <div class="flex items-center justify-between mb-1.5">
                     <label for="qrCustomUrlInput" class="block text-xs font-semibold text-slate-700">
-                        Check-In Page Link (Auto-includes Cloud Sync ID)
+                        Check-In Page Link (Editable)
                     </label>
                     <button id="resetQrUrlBtn" type="button" class="text-xs font-medium text-indigo-600 hover:text-indigo-800 transition-colors">
-                        Reset to Default
+                        Reset to Current URL
                     </button>
                 </div>
                 <div class="flex items-center gap-2">
@@ -475,32 +415,19 @@
     </div>
 
     <script>
-        // Optional: Paste your Google Apps Script .../exec URL inside the quotes below so it's hardcoded for every device
-        const DEFAULT_SCRIPT_URL = '';
-
         // Storage Keys
-        const STORAGE_KEY_RECORDS = 'attendance_app_records_v2';
-        const STORAGE_KEY_TITLE = 'attendance_app_event_title_v2';
-        const STORAGE_KEY_CUSTOM_URL = 'attendance_app_qr_url_v2';
-        const STORAGE_KEY_SCRIPT_URL = 'attendance_app_script_url_v2';
+        const STORAGE_KEY_RECORDS = 'attendance_app_records_v1';
+        const STORAGE_KEY_TITLE = 'attendance_app_event_title_v1';
+        const STORAGE_KEY_CUSTOM_URL = 'attendance_app_qr_url_v1';
 
         // Application State
         let records = [];
         let eventTitle = 'General Attendance Check-In';
-        let scriptUrl = '';
         let pendingDuplicateName = null;
         let confirmCallback = null;
         let toastTimeout = null;
         let bannerTimeout = null;
-        let pollInterval = null;
         let qrCodeInstance = null;
-
-        // Safe Lucide icon renderer
-        function renderIcons() {
-            if (window.lucide && typeof window.lucide.createIcons === 'function') {
-                window.lucide.createIcons();
-            }
-        }
 
         // DOM Elements
         const eventTitleDisplay = document.getElementById('eventTitleDisplay');
@@ -513,20 +440,6 @@
         const currentDateDisplay = document.getElementById('currentDateDisplay');
         const liveClockDisplay = document.getElementById('liveClockDisplay');
         const attendeeCountBadge = document.getElementById('attendeeCountBadge');
-
-        const openCloudModalBtn = document.getElementById('openCloudModalBtn');
-        const cloudStatusDot = document.getElementById('cloudStatusDot');
-        const cloudStatusLabel = document.getElementById('cloudStatusLabel');
-        const cloudModal = document.getElementById('cloudModal');
-        const closeCloudModalBtn = document.getElementById('closeCloudModalBtn');
-        const cancelCloudBtn = document.getElementById('cancelCloudBtn');
-        const disconnectCloudBtn = document.getElementById('disconnectCloudBtn');
-        const testCloudBtn = document.getElementById('testCloudBtn');
-        const saveCloudUrlBtn = document.getElementById('saveCloudUrlBtn');
-        const scriptUrlInput = document.getElementById('scriptUrlInput');
-        const cloudTestStatus = document.getElementById('cloudTestStatus');
-        const syncSubtext = document.getElementById('syncSubtext');
-        const syncNowBtn = document.getElementById('syncNowBtn');
 
         const checkInForm = document.getElementById('checkInForm');
         const fullNameInput = document.getElementById('fullNameInput');
@@ -569,65 +482,27 @@
         const printQrPosterBtn = document.getElementById('printQrPosterBtn');
         const localFileNotice = document.getElementById('localFileNotice');
 
-        // Helper: Extract Deployment ID from full Apps Script URL so QR links stay short
-        function extractDeploymentId(url) {
-            const match = String(url).match(/\/macros\/s\/([^/]+)\/exec/);
-            return match ? match[1] : null;
-        }
-
-        function buildScriptUrlFromId(id) {
-            return `https://script.google.com/macros/s/${id.trim()}/exec`;
-        }
-
         // Initialize App
         function init() {
             loadFromStorage();
-            updateCloudUiState();
             updateClock();
             setInterval(updateClock, 1000);
             renderTable();
             initQrCodeSetup();
-            renderIcons();
+            lucide.createIcons();
             fullNameInput.focus();
-
-            if (scriptUrl) {
-                fetchCloudRecords(true);
-                startPolling();
-            }
         }
 
-        // Load saved records, title, and ?id= / ?sheet= URL parameter
+        // Load saved records and title from localStorage
         function loadFromStorage() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const paramId = urlParams.get('id');
-            const paramSheet = urlParams.get('sheet');
-            const paramEvent = urlParams.get('event');
-
             try {
                 const savedRecords = localStorage.getItem(STORAGE_KEY_RECORDS);
                 if (savedRecords) {
                     records = JSON.parse(savedRecords);
                 }
-
-                if (paramEvent && paramEvent.trim()) {
-                    eventTitle = paramEvent.trim();
-                    localStorage.setItem(STORAGE_KEY_TITLE, eventTitle);
-                } else {
-                    const savedTitle = localStorage.getItem(STORAGE_KEY_TITLE);
-                    if (savedTitle && savedTitle.trim()) {
-                        eventTitle = savedTitle.trim();
-                    }
-                }
-
-                if (paramId && paramId.trim()) {
-                    scriptUrl = buildScriptUrlFromId(paramId);
-                    localStorage.setItem(STORAGE_KEY_SCRIPT_URL, scriptUrl);
-                } else if (paramSheet && paramSheet.trim()) {
-                    scriptUrl = paramSheet.trim();
-                    localStorage.setItem(STORAGE_KEY_SCRIPT_URL, scriptUrl);
-                } else {
-                    const savedScript = localStorage.getItem(STORAGE_KEY_SCRIPT_URL);
-                    scriptUrl = (savedScript && savedScript.trim()) ? savedScript.trim() : DEFAULT_SCRIPT_URL;
+                const savedTitle = localStorage.getItem(STORAGE_KEY_TITLE);
+                if (savedTitle && savedTitle.trim()) {
+                    eventTitle = savedTitle.trim();
                 }
             } catch (e) {
                 console.error('Failed to load attendance data from storage:', e);
@@ -635,6 +510,7 @@
             eventTitleDisplay.textContent = eventTitle;
         }
 
+        // Save records to localStorage
         function saveRecords() {
             try {
                 localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(records));
@@ -642,156 +518,6 @@
                 showToast('Warning: Could not save to browser storage.');
             }
         }
-
-        // Cloud Sync UI & Networking
-        function updateCloudUiState() {
-            if (scriptUrl) {
-                openCloudModalBtn.className = 'inline-flex items-center gap-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3.5 py-2 rounded-xl font-semibold text-xs sm:text-sm transition-colors cursor-pointer';
-                cloudStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
-                cloudStatusLabel.textContent = 'Cloud Sync Active';
-                syncSubtext.textContent = 'Live-synced with Google Sheets (auto-updates every 5s)';
-            } else {
-                openCloudModalBtn.className = 'inline-flex items-center gap-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-3.5 py-2 rounded-xl font-semibold text-xs sm:text-sm transition-colors cursor-pointer';
-                cloudStatusDot.className = 'w-2 h-2 rounded-full bg-amber-500';
-                cloudStatusLabel.textContent = 'Connect Cloud Sheet';
-                syncSubtext.textContent = 'Local browser mode (connect Google Sheet for multi-device sync)';
-            }
-        }
-
-        function startPolling() {
-            if (pollInterval) clearInterval(pollInterval);
-            pollInterval = setInterval(() => {
-                if (scriptUrl) fetchCloudRecords(true);
-            }, 5000);
-        }
-
-        // Plain GET fetch without custom headers so Google Apps Script redirects cleanly
-        async function fetchCloudRecords(silent = false) {
-            if (!scriptUrl) return false;
-            try {
-                const separator = scriptUrl.includes('?') ? '&' : '?';
-                const fetchUrl = `${scriptUrl}${separator}t=${Date.now()}`;
-                const response = await fetch(fetchUrl);
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                const data = await response.json();
-                if (Array.isArray(data)) {
-                    records = data;
-                    saveRecords();
-                    renderTable();
-                    if (!silent) showToast(`Synced ${records.length} record(s) from Google Sheets`);
-                    return true;
-                }
-                throw new Error('Unexpected response format');
-            } catch (err) {
-                if (!silent) showToast('Could not reach Google Sheet. Check Web App "Anyone" access.');
-                return false;
-            }
-        }
-
-        async function pushCloudAction(payload) {
-            if (!scriptUrl) return;
-            try {
-                await fetch(scriptUrl, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify(payload)
-                });
-                setTimeout(() => fetchCloudRecords(true), 1200);
-            } catch (err) {
-                showToast('Saved locally, but cloud sync failed.');
-            }
-        }
-
-        function showCloudStatusBanner(message, isSuccess) {
-            cloudTestStatus.textContent = message;
-            cloudTestStatus.className = isSuccess
-                ? 'mt-3 rounded-xl p-3 text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200'
-                : 'mt-3 rounded-xl p-3 text-xs font-medium bg-rose-50 text-rose-800 border border-rose-200';
-            cloudTestStatus.classList.remove('hidden');
-        }
-
-        openCloudModalBtn.addEventListener('click', () => {
-            scriptUrlInput.value = scriptUrl;
-            cloudTestStatus.classList.add('hidden');
-            cloudModal.classList.remove('hidden');
-            renderIcons();
-        });
-
-        function closeCloudModal() {
-            cloudModal.classList.add('hidden');
-        }
-
-        closeCloudModalBtn.addEventListener('click', closeCloudModal);
-        cancelCloudBtn.addEventListener('click', closeCloudModal);
-        cloudModal.addEventListener('click', (e) => {
-            if (e.target === cloudModal) closeCloudModal();
-        });
-
-        testCloudBtn.addEventListener('click', async () => {
-            const val = scriptUrlInput.value.trim();
-            if (!val.startsWith('https://script.google.com/')) {
-                showCloudStatusBanner('URL must start with https://script.google.com/macros/s/.../exec', false);
-                return;
-            }
-            testCloudBtn.disabled = true;
-            testCloudBtn.textContent = 'Testing...';
-            try {
-                const res = await fetch(`${val}${val.includes('?') ? '&' : '?'}t=${Date.now()}`);
-                const data = await res.json();
-                if (Array.isArray(data)) {
-                    showCloudStatusBanner(`Connected! Found ${data.length} existing row(s) in your Google Sheet.`, true);
-                } else {
-                    showCloudStatusBanner('Reached URL, but response was not a valid JSON array. Check doGet().', false);
-                }
-            } catch (e) {
-                showCloudStatusBanner('Connection failed. Make sure "Who has access" is set to "Anyone" in Apps Script.', false);
-            } finally {
-                testCloudBtn.disabled = false;
-                testCloudBtn.textContent = 'Test Connection';
-            }
-        });
-
-        saveCloudUrlBtn.addEventListener('click', () => {
-            const val = scriptUrlInput.value.trim();
-            if (!val.startsWith('https://script.google.com/')) {
-                showCloudStatusBanner('Please paste a valid Google Apps Script Web App URL.', false);
-                return;
-            }
-            scriptUrl = val;
-            try {
-                localStorage.setItem(STORAGE_KEY_SCRIPT_URL, scriptUrl);
-                localStorage.removeItem(STORAGE_KEY_CUSTOM_URL);
-            } catch (e) {}
-
-            updateCloudUiState();
-            closeCloudModal();
-            fetchCloudRecords(false);
-            startPolling();
-        });
-
-        disconnectCloudBtn.addEventListener('click', () => {
-            scriptUrl = '';
-            if (pollInterval) {
-                clearInterval(pollInterval);
-                pollInterval = null;
-            }
-            try {
-                localStorage.removeItem(STORAGE_KEY_SCRIPT_URL);
-                localStorage.removeItem(STORAGE_KEY_CUSTOM_URL);
-            } catch (e) {}
-            updateCloudUiState();
-            closeCloudModal();
-            showToast('Disconnected from Google Sheets.');
-        });
-
-        syncNowBtn.addEventListener('click', () => {
-            if (!scriptUrl) {
-                openCloudModalBtn.click();
-                return;
-            }
-            fetchCloudRecords(false);
-        });
 
         // Update Date & Live Clock
         function updateClock() {
@@ -842,7 +568,7 @@
             return name.trim().replace(/\s+/g, ' ').toLowerCase();
         }
 
-        // Format Name nicely
+        // Format Name nicely (Title Case if user typed all lowercase, otherwise preserve intentional casing)
         function formatDisplayName(rawName) {
             const cleaned = rawName.trim().replace(/\s+/g, ' ');
             if (cleaned === cleaned.toLowerCase()) {
@@ -902,7 +628,7 @@
         });
 
         // Record the Check-In
-        async function completeCheckIn(name) {
+        function completeCheckIn(name) {
             const now = new Date();
             const entry = {
                 id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
@@ -910,7 +636,6 @@
                 date: now.toLocaleDateString(),
                 isoDate: now.toISOString().split('T')[0],
                 time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
-                event: eventTitle,
                 timestamp: now.getTime()
             };
 
@@ -931,10 +656,6 @@
             bannerTimeout = setTimeout(() => {
                 confirmationBanner.classList.add('hidden');
             }, 4500);
-
-            if (scriptUrl) {
-                await pushCloudAction({ action: 'add', ...entry });
-            }
         }
 
         // Render Live Attendance Table
@@ -996,7 +717,7 @@
                 attendanceTableBody.appendChild(tr);
             });
 
-            renderIcons();
+            lucide.createIcons();
         }
 
         // Escape HTML to prevent XSS
@@ -1022,11 +743,10 @@
                 'Remove Entry?',
                 `Are you sure you want to delete "${target.fullName}" from the attendance log?`,
                 'Remove',
-                async () => {
+                () => {
                     records = records.filter(r => r.id !== id);
                     saveRecords();
                     renderTable();
-                    if (scriptUrl) await pushCloudAction({ action: 'delete', id });
                     showToast(`Removed ${target.fullName}`);
                 }
             );
@@ -1043,12 +763,11 @@
                 'Clear All Records?',
                 `This will permanently delete all ${records.length} attendance entries. Make sure you have downloaded the Excel file first.`,
                 'Clear All',
-                async () => {
+                () => {
                     records = [];
                     saveRecords();
                     renderTable();
                     confirmationBanner.classList.add('hidden');
-                    if (scriptUrl) await pushCloudAction({ action: 'clear' });
                     showToast('All attendance records cleared.');
                 }
             );
@@ -1087,47 +806,9 @@
             }, 3200);
         }
 
-        // Reliable Clipboard Copy Helper
-        async function copyTextToClipboard(text) {
-            if (navigator.clipboard && window.isSecureContext) {
-                try {
-                    await navigator.clipboard.writeText(text);
-                    return true;
-                } catch (e) {}
-            }
-            const textArea = document.createElement('textarea');
-            textArea.value = text;
-            textArea.style.position = 'fixed';
-            textArea.style.left = '-9999px';
-            document.body.appendChild(textArea);
-            textArea.focus();
-            textArea.select();
-            let copied = false;
-            try {
-                copied = document.execCommand('copy');
-            } catch (err) {
-                copied = false;
-            }
-            document.body.removeChild(textArea);
-            return copied;
-        }
-
-        // QR Code Setup & Compact URL Generation (?id=DEPLOYMENT_ID prevents QR overflow)
+        // QR Code Setup & Dynamic Generation
         function getDefaultPageUrl() {
-            const base = window.location.origin + window.location.pathname;
-            const urlObj = new URL(base);
-            if (scriptUrl) {
-                const depId = extractDeploymentId(scriptUrl);
-                if (depId) {
-                    urlObj.searchParams.set('id', depId);
-                } else {
-                    urlObj.searchParams.set('sheet', scriptUrl);
-                }
-            }
-            if (eventTitle && eventTitle !== 'General Attendance Check-In') {
-                urlObj.searchParams.set('event', eventTitle);
-            }
-            return urlObj.toString();
+            return window.location.href;
         }
 
         function initQrCodeSetup() {
@@ -1164,40 +845,33 @@
             const targetText = (text && text.trim()) ? text.trim() : getDefaultPageUrl();
             qrCodeContainer.innerHTML = '';
 
-            if (typeof QRCode !== 'undefined') {
-                try {
-                    qrCodeInstance = new QRCode(qrCodeContainer, {
-                        text: targetText,
-                        width: 200,
-                        height: 200,
-                        colorDark: '#0f172a',
-                        colorLight: '#ffffff',
-                        correctLevel: QRCode.CorrectLevel.L
-                    });
-                    return;
-                } catch (err) {
-                    console.warn('Local QRCode.js overflow, using fallback QR image:', err);
-                }
+            if (typeof QRCode === 'undefined') {
+                qrCodeContainer.innerHTML = '<p class="text-xs text-rose-500 text-center">QR library loading...</p>';
+                return;
             }
 
-            // Fallback QR generator image if URL is unusually long or library is blocked
-            const img = document.createElement('img');
-            img.alt = 'Attendance Check-In QR Code';
-            img.width = 200;
-            img.height = 200;
-            img.crossOrigin = 'anonymous';
-            img.src = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&ecc=L&data=${encodeURIComponent(targetText)}`;
-            qrCodeContainer.appendChild(img);
+            try {
+                qrCodeInstance = new QRCode(qrCodeContainer, {
+                    text: targetText,
+                    width: 200,
+                    height: 200,
+                    colorDark: '#0f172a',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+            } catch (err) {
+                qrCodeContainer.innerHTML = '<p class="text-xs text-rose-500 text-center">Unable to encode URL. Try a shorter link.</p>';
+            }
         }
 
         openQrModalBtn.addEventListener('click', () => {
             qrPosterTitle.textContent = eventTitle;
-            const currentVal = localStorage.getItem(STORAGE_KEY_CUSTOM_URL) || getDefaultPageUrl();
+            const currentVal = qrCustomUrlInput.value.trim() || getDefaultPageUrl();
             qrCustomUrlInput.value = currentVal;
             updateLocalUrlWarning(currentVal);
             generateQrCode(currentVal);
             qrModal.classList.remove('hidden');
-            renderIcons();
+            lucide.createIcons();
         });
 
         function closeQrModal() {
@@ -1209,6 +883,7 @@
             if (e.target === qrModal) closeQrModal();
         });
 
+        // Live update QR code as user types/pastes custom URL
         qrCustomUrlInput.addEventListener('input', () => {
             const val = qrCustomUrlInput.value.trim();
             updateLocalUrlWarning(val);
@@ -1222,6 +897,7 @@
             } catch (e) {}
         });
 
+        // Reset back to current window.location.href
         resetQrUrlBtn.addEventListener('click', () => {
             const defaultUrl = getDefaultPageUrl();
             qrCustomUrlInput.value = defaultUrl;
@@ -1230,14 +906,22 @@
             try {
                 localStorage.removeItem(STORAGE_KEY_CUSTOM_URL);
             } catch (e) {}
-            showToast('Reset to default check-in URL.');
+            showToast('Reset to current page URL.');
         });
 
-        copyQrUrlBtn.addEventListener('click', async () => {
-            const ok = await copyTextToClipboard(qrCustomUrlInput.value);
-            showToast(ok ? 'Check-in link copied to clipboard!' : 'Could not copy link automatically.');
+        // Copy URL to clipboard using document.execCommand('copy')
+        copyQrUrlBtn.addEventListener('click', () => {
+            qrCustomUrlInput.select();
+            qrCustomUrlInput.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast('Check-in link copied to clipboard!');
+            } catch (err) {
+                showToast('Could not copy link automatically.');
+            }
         });
 
+        // Download QR Code as a high-res PNG with white padding
         downloadQrPngBtn.addEventListener('click', () => {
             const sourceCanvas = qrCodeContainer.querySelector('canvas');
             const sourceImg = qrCodeContainer.querySelector('img');
@@ -1253,35 +937,30 @@
             ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
 
             const triggerDownload = (drawable) => {
-                try {
-                    ctx.imageSmoothingEnabled = false;
-                    ctx.drawImage(drawable, padding, padding, size, size);
-                    const dataUrl = exportCanvas.toDataURL('image/png');
-                    const link = document.createElement('a');
-                    link.href = dataUrl;
-                    link.download = getExportFilename('png').replace('.png', '-qr.png');
-                    document.body.appendChild(link);
-                    link.click();
-                    document.body.removeChild(link);
-                    showToast('QR Code PNG downloaded!');
-                } catch (err) {
-                    showToast('Use Print Poster or screenshot to save this QR code.');
-                }
+                ctx.imageSmoothingEnabled = false;
+                ctx.drawImage(drawable, padding, padding, size, size);
+                const dataUrl = exportCanvas.toDataURL('image/png');
+                const link = document.createElement('a');
+                link.href = dataUrl;
+                link.download = getExportFilename('png').replace('.png', '-qr.png');
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                showToast('QR Code PNG downloaded!');
             };
 
             if (sourceCanvas) {
                 triggerDownload(sourceCanvas);
             } else if (sourceImg && sourceImg.src) {
                 const img = new Image();
-                img.crossOrigin = 'anonymous';
                 img.onload = () => triggerDownload(img);
-                img.onerror = () => showToast('Could not export QR image.');
                 img.src = sourceImg.src;
             } else {
                 showToast('QR Code is not ready yet.');
             }
         });
 
+        // Print clean QR Poster
         printQrPosterBtn.addEventListener('click', () => {
             window.print();
         });
@@ -1308,21 +987,24 @@
                 return;
             }
 
+            // Prepare clean rows in chronological order
             const worksheetData = records.map((rec, index) => ({
                 'Entry #': index + 1,
                 'Full Name': rec.fullName,
                 'Date': rec.date,
                 'Check-In Time': rec.time,
-                'Session / Event': rec.event || eventTitle
+                'Session / Event': eventTitle
             }));
 
             const worksheet = XLSX.utils.json_to_sheet(worksheetData);
+
+            // Auto-size columns nicely for Excel readability
             worksheet['!cols'] = [
-                { wch: 10 },
-                { wch: 30 },
-                { wch: 16 },
-                { wch: 16 },
-                { wch: 32 }
+                { wch: 10 }, // Entry #
+                { wch: 30 }, // Full Name
+                { wch: 16 }, // Date
+                { wch: 16 }, // Check-In Time
+                { wch: 32 }  // Session / Event
             ];
 
             const workbook = XLSX.utils.book_new();
@@ -1348,7 +1030,7 @@
                     `"${rec.fullName.replace(/"/g, '""')}"`,
                     `"${rec.date}"`,
                     `"${rec.time}"`,
-                    `"${(rec.event || eventTitle).replace(/"/g, '""')}"`
+                    `"${eventTitle.replace(/"/g, '""')}"`
                 ];
                 csvRows.push(row.join(','));
             });
