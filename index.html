@@ -1,0 +1,1864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conservatory Studio — Music History Final Listening Exam</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f6f3ee;
+      color: #1c1917;
+    }
+    .font-serif-display {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .vinyl-spin {
+      animation: spinSlow 14s linear infinite;
+    }
+    .vinyl-paused {
+      animation-play-state: paused;
+    }
+    @keyframes eqBounce {
+      0%, 100% { height: 22%; }
+      50% { height: 95%; }
+    }
+    .eq-bar {
+      animation: eqBounce 0.85s ease-in-out infinite;
+    }
+    .eq-bar:nth-child(2) { animation-delay: 0.18s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.36s; }
+    .eq-bar:nth-child(4) { animation-delay: 0.12s; }
+    .eq-bar:nth-child(5) { animation-delay: 0.28s; }
+    .eq-paused .eq-bar {
+      animation-play-state: paused;
+      height: 22% !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-200 selection:text-stone-900">
+
+  <!-- Top Conservatory Header -->
+  <header class="sticky top-0 z-30 bg-stone-900 text-stone-100 border-b border-stone-800 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-red-800 flex items-center justify-center shadow-inner text-white font-serif-display text-xl font-bold">
+          ♬
+        </div>
+        <div>
+          <h1 class="font-serif-display text-xl sm:text-2xl font-bold tracking-tight text-amber-50 leading-none">
+            Listening Exam Studio
+          </h1>
+          <p class="text-[11px] sm:text-xs text-stone-400 mt-0.5">
+            Renaissance &amp; Baroque Repertoire • 14 Works
+          </p>
+        </div>
+      </div>
+
+      <!-- Primary Mode Switcher -->
+      <nav class="flex items-center bg-stone-800/90 p-1 rounded-xl border border-stone-700/80 order-3 sm:order-2 w-full sm:w-auto justify-between sm:justify-start">
+        <button id="tab-exam" type="button" onclick="switchMode('exam')" class="mode-tab flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-red-900 text-amber-50 shadow">
+          🎧 Blind Exam
+        </button>
+        <button id="tab-study" type="button" onclick="switchMode('study')" class="mode-tab flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-stone-300 hover:text-white">
+          📖 Study Guide
+        </button>
+        <button id="tab-drill" type="button" onclick="switchMode('drill')" class="mode-tab flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-stone-300 hover:text-white">
+          ⚡ Rapid Drill
+        </button>
+      </nav>
+
+      <!-- Class Playlist Link & Mastery Badge -->
+      <div class="flex items-center gap-2.5 order-2 sm:order-3">
+        <div id="mastery-pill" class="hidden md:flex items-center gap-1.5 bg-stone-800 border border-stone-700 px-3 py-1.5 rounded-xl text-xs text-amber-200 font-medium" title="Pieces mastered with >= 80% accuracy">
+          <span>🏆 Mastered:</span>
+          <span id="mastery-count" class="font-bold text-white">0/14</span>
+        </div>
+        <button type="button" onclick="openPlaylistModal()"
+           class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-200 text-xs font-semibold transition-colors">
+          <span>🔗 Customize Links</span>
+        </button>
+        <a href="https://www.youtube.com/playlist?list=PLNtGhWloRdDAx_TPkqwcESembs2YSm9NR" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-700/20 hover:bg-amber-700/35 border border-amber-500/40 text-amber-200 text-xs font-semibold transition-colors">
+          <svg class="w-4 h-4 text-red-400" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+          <span>Class Playlist</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- File Protocol Warning Banner -->
+  <div id="file-protocol-banner" class="hidden bg-red-950 text-amber-100 border-b border-red-800 px-4 py-2.5 text-xs sm:text-sm">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <span>⚠️ <strong>Local File Detected (<code>file://</code>):</strong> YouTube blocks embedded audio when opened directly from Finder. Automatically using verified classical audio streams.</span>
+      <button type="button" onclick="document.getElementById('file-protocol-banner').classList.add('hidden')" class="underline text-amber-300 font-semibold">Dismiss</button>
+    </div>
+  </div>
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-banner" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-stone-900 text-amber-50 border border-amber-500/40 px-4 py-3 rounded-2xl shadow-2xl text-xs sm:text-sm flex items-center gap-2.5">
+    <span id="toast-icon">🎵</span>
+    <span id="toast-msg" class="font-medium"></span>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- ===================================================================== -->
+    <!-- MODE 1: BLIND LISTENING EXAM SIMULATOR                                -->
+    <!-- ===================================================================== -->
+    <section id="view-exam" class="space-y-6">
+      <!-- Top Filter & Score Strip -->
+      <div class="bg-white rounded-2xl border border-stone-200/90 shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-stone-500 mr-1">Pool:</span>
+          <button type="button" onclick="setExamPool('all')" id="pool-all" class="pool-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-900 text-white transition">All (14)</button>
+          <button type="button" onclick="setExamPool('Renaissance')" id="pool-Renaissance" class="pool-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-200/80 text-stone-700 hover:bg-stone-300/70 transition">Renaissance (6)</button>
+          <button type="button" onclick="setExamPool('Baroque')" id="pool-Baroque" class="pool-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-200/80 text-stone-700 hover:bg-stone-300/70 transition">Baroque (8)</button>
+          <button type="button" onclick="setExamPool('unmastered')" id="pool-unmastered" class="pool-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-200/80 text-stone-700 hover:bg-stone-300/70 transition">Needs Review</button>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="text-xs sm:text-sm text-stone-600">
+            Session Score: <span id="session-score" class="font-bold text-red-900">0 / 0 pts</span>
+          </div>
+          <button type="button" onclick="loadNextExamPiece()" class="px-4 py-2 rounded-xl bg-red-900 hover:bg-red-800 text-amber-50 text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95">
+            Next Mystery Piece ≫
+          </button>
+        </div>
+      </div>
+
+      <!-- Two-Column Exam Deck -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left Column: Blind Audio Stage & Transport Controls -->
+        <div class="lg:col-span-5 space-y-4 lg:sticky lg:top-20">
+          <div class="bg-stone-900 text-stone-100 rounded-2xl shadow-xl border border-stone-800 overflow-hidden">
+            <!-- Player Top Bar -->
+            <div class="px-4 py-3 bg-stone-950/60 border-b border-stone-800 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+                <span id="exam-track-label" class="text-xs font-semibold uppercase tracking-wider text-amber-200">Mystery Track #1</span>
+              </div>
+              <button type="button" onclick="toggleBlindCover()" id="blind-toggle-btn" class="text-xs px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-amber-200 border border-stone-700 font-medium transition">
+                <span id="blind-icon">🙈</span> <span id="blind-text">Blind Cover: ON</span>
+              </button>
+            </div>
+
+            <!-- Video / Vinyl Stage -->
+            <div class="relative aspect-video w-full bg-stone-950 overflow-hidden">
+              <!-- Explicit HTML iframe with strict-origin-when-cross-origin -->
+              <div id="yt-player-wrapper" class="w-full h-full relative">
+                <iframe
+                  id="yt-iframe"
+                  class="w-full h-full border-0"
+                  src="about:blank"
+                  title="Mystery Classical Recording"
+                  allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                  referrerpolicy="strict-origin-when-cross-origin"
+                ></iframe>
+              </div>
+
+              <!-- HTML5 Classical Recording Audio Element (CORS-free backup stream) -->
+              <audio id="fallback-audio" preload="auto"></audio>
+
+              <!-- Title-Mask Blind Curtain (Active while PAUSED) -->
+              <div id="title-mask-curtain" class="absolute inset-0 pointer-events-none z-10 flex flex-col justify-between transition-opacity duration-200">
+                <div class="h-[64px] w-full bg-gradient-to-b from-stone-950 via-stone-950 to-stone-950/90 border-b border-amber-500/20 px-4 flex items-center justify-between pointer-events-auto">
+                  <div class="flex items-center gap-2">
+                    <span class="text-amber-400 text-xs">🙈</span>
+                    <span class="text-xs font-bold tracking-wide text-amber-100">Title Masked — Click Play Below</span>
+                  </div>
+                  <span class="text-[11px] text-stone-400 font-mono" id="curtain-rec-badge">Rec #1</span>
+                </div>
+
+                <!-- Center Ready Prompt (Shown cleanly when iframe is blank/stream mode) -->
+                <div id="center-ready-prompt" class="flex flex-col items-center justify-center text-center px-4">
+                  <button type="button" onclick="togglePlayPause()" class="w-16 h-16 rounded-full bg-amber-600/95 hover:bg-amber-500 text-stone-950 flex items-center justify-center shadow-2xl border-2 border-amber-200/50 transition transform hover:scale-105 pointer-events-auto">
+                    <span class="text-2xl ml-1">▶</span>
+                  </button>
+                  <p class="text-xs text-stone-300 mt-2 font-medium">Press Play to listen blindly</p>
+                </div>
+
+                <div class="h-9 w-full bg-gradient-to-t from-stone-950 via-stone-950/95 to-transparent px-3 flex items-center justify-between pointer-events-auto">
+                  <span class="text-[11px] text-amber-300/90 font-medium">🎵 Original Classical Recording</span>
+                  <button type="button" onclick="switchBackupRecording()" class="text-[11px] text-stone-300 hover:text-amber-300 underline">Next Video</button>
+                </div>
+              </div>
+
+              <!-- Full Opaque Vinyl Blind Cover (Engages automatically AFTER playback starts) -->
+              <div id="blind-overlay" class="hidden absolute inset-0 bg-gradient-to-br from-stone-900 via-stone-900/95 to-red-950 flex flex-col items-center justify-center p-4 text-center transition-opacity duration-300 z-20">
+                <button type="button" onclick="togglePlayPause()" title="Click to Pause" class="group focus:outline-none">
+                  <div id="vinyl-disc" class="vinyl-spin w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-stone-950 border-4 border-stone-800 group-hover:border-amber-500/70 shadow-2xl flex items-center justify-center relative mb-2.5 transition-colors">
+                    <div class="absolute inset-2 rounded-full border border-stone-800/80"></div>
+                    <div class="absolute inset-5 rounded-full border border-stone-800/60"></div>
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-red-900 to-amber-600 flex items-center justify-center border-2 border-amber-200/40 text-amber-100 text-xs font-bold">
+                      <span id="disc-center-icon">⏸</span>
+                    </div>
+                  </div>
+                </button>
+
+                <div id="eq-bars" class="flex items-end justify-center gap-1 h-4 mb-1.5">
+                  <span class="eq-bar w-1 bg-amber-400 rounded-full"></span>
+                  <span class="eq-bar w-1 bg-amber-400 rounded-full"></span>
+                  <span class="eq-bar w-1 bg-amber-400 rounded-full"></span>
+                  <span class="eq-bar w-1 bg-amber-400 rounded-full"></span>
+                  <span class="eq-bar w-1 bg-amber-400 rounded-full"></span>
+                </div>
+
+                <p class="font-serif-display text-lg font-bold text-amber-50 leading-tight">Playing — Title Hidden</p>
+                <p id="player-status-text" class="text-xs text-stone-300 mt-0.5">Classical recording active</p>
+              </div>
+            </div>
+
+            <!-- Custom Transport & Exam Controls -->
+            <div class="p-4 space-y-3 bg-stone-900">
+              <!-- Movement Jump Bar -->
+              <div id="movement-jump-bar" class="hidden flex flex-wrap items-center gap-1.5 pb-1">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-stone-400 mr-1">Study Guide Sections:</span>
+                <div id="movement-buttons" class="flex flex-wrap gap-1.5"></div>
+              </div>
+
+              <!-- Time / Scrubber Bar -->
+              <div class="space-y-1">
+                <div class="flex justify-between text-[11px] text-stone-400 font-mono">
+                  <span id="time-current">0:00</span>
+                  <span id="time-mode-badge" class="text-amber-400/90 font-sans font-semibold">Original Recording</span>
+                </div>
+                <input id="seek-slider" type="range" min="0" max="100" value="0" oninput="seekToPercent(this.value)"
+                       class="w-full h-1.5 bg-stone-700 rounded-lg appearance-none cursor-pointer accent-amber-500" />
+              </div>
+
+              <!-- Primary Playback Buttons -->
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="togglePlayPause()" id="play-pause-btn" class="col-span-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold text-xs sm:text-sm shadow transition active:scale-95">
+                  <span id="play-btn-icon">▶</span>
+                  <span id="play-btn-label">Play</span>
+                </button>
+                <button type="button" onclick="restartTrack()" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 font-semibold text-xs sm:text-sm border border-stone-700 transition active:scale-95">
+                  <span>⏮</span>
+                  <span>Restart</span>
+                </button>
+                <button type="button" onclick="dropTheNeedle()" title="Jump to a random excerpt inside the piece" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-red-950 hover:bg-red-900 text-amber-200 font-semibold text-xs sm:text-sm border border-red-800/70 transition active:scale-95">
+                  <span>🎲</span>
+                  <span>Drop Needle</span>
+                </button>
+              </div>
+
+              <!-- Recording Fallback & Direct YouTube Link -->
+              <div class="pt-2 border-t border-stone-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <button type="button" onclick="switchBackupRecording()" class="text-stone-300 hover:text-amber-300 underline decoration-dotted transition">
+                  Switch Recording (<span id="recording-source-num">1</span>/3)
+                </button>
+                <button type="button" onclick="openPlaylistModal(currentExamPiece?.id)" class="text-stone-300 hover:text-amber-300 transition">
+                  Edit Link ✎
+                </button>
+                <a id="direct-yt-link" href="https://www.youtube.com/playlist?list=PLNtGhWloRdDAx_TPkqwcESembs2YSm9NR" target="_blank" rel="noopener noreferrer" class="text-amber-400/90 hover:text-amber-300 font-medium">
+                  YouTube ↗
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ear Clue / Hint Card -->
+          <div class="bg-white rounded-2xl border border-stone-200/90 shadow-sm p-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-stone-500">Need a Listening Hint?</span>
+              <button type="button" onclick="toggleEarClue()" id="hint-toggle-btn" class="text-xs font-semibold text-red-900 hover:text-red-700 underline">
+                Reveal Ear Clue
+              </button>
+            </div>
+            <p id="ear-clue-box" class="hidden mt-2.5 text-xs sm:text-sm text-stone-700 bg-amber-50/80 border border-amber-200/80 rounded-xl p-3 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- Right Column: Required Exam Attributes Form -->
+        <div class="lg:col-span-7 space-y-4">
+          <form id="exam-form" onsubmit="gradeBlindExam(event)" class="bg-white rounded-2xl border border-stone-200/90 shadow-sm p-5 sm:p-6 space-y-5">
+            <div class="border-b border-stone-200 pb-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="font-serif-display text-2xl font-bold text-stone-900">Listening Identification Sheet</h2>
+                <p class="text-xs text-stone-500">Complete all required attributes from your "Listening items to know" guide.</p>
+              </div>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-stone-100 text-stone-600 border border-stone-200">
+                10 Points Total
+              </span>
+            </div>
+
+            <!-- 1. Piece Title -->
+            <div class="question-block p-3 rounded-xl border border-stone-200/90 bg-white space-y-1.5 transition">
+              <label for="ans-title" class="block text-xs font-bold uppercase tracking-wider text-stone-700">1. Piece Title / Work</label>
+              <select id="ans-title" required class="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-sm text-stone-900 focus:border-red-800 focus:ring-2 focus:ring-red-800/20 outline-none">
+                <option value="">-- Select Work from Study Guide --</option>
+              </select>
+              <p class="feedback-msg hidden"></p>
+            </div>
+
+            <!-- 2 & 3. Composer & Origin Country -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="question-block p-3 rounded-xl border border-stone-200/90 bg-white space-y-1.5 transition">
+                <label for="ans-composer" class="block text-xs font-bold uppercase tracking-wider text-stone-700">2. Composer</label>
+                <select id="ans-composer" required class="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-sm text-stone-900 focus:border-red-800 focus:ring-2 focus:ring-red-800/20 outline-none">
+                  <option value="">-- Select Composer --</option>
+                </select>
+                <p class="feedback-msg hidden"></p>
+              </div>
+
+              <div class="question-block p-3 rounded-xl border border-stone-200/90 bg-white space-y-1.5 transition">
+                <label for="ans-country" class="block text-xs font-bold uppercase tracking-wider text-stone-700">3. Origin Country</label>
+                <select id="ans-country" required class="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-sm text-stone-900 focus:border-red-800 focus:ring-2 focus:ring-red-800/20 outline-none">
+                  <option value="">-- Select Origin Country --</option>
+                </select>
+                <p class="feedback-msg hidden"></p>
+              </div>
+            </div>
+
+            <!-- 4 & 5. Era / Century & Genre -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="question-block p-3 rounded-xl border border-stone-200/90 bg-white space-y-1.5 transition">
+                <label for="ans-eraDate" class="block text-xs font-bold uppercase tracking-wider text-stone-700">4. Era &amp; Century / Date</label>
+                <select id="ans-eraDate" required class="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-sm text-stone-900 focus:border-red-800 focus:ring-2 focus:ring-red-800/20 outline-none">
+                  <option value="">-- Select Era &amp; Date --</option>
+                </select>
+                <p class="feedback-msg hidden"></p>
+              </div>
+
+              <div class="question-block p-3 rounded-xl border border-stone-200/90 bg-white space-y-1.5 transition">
+                <label for="ans-genre" class="block text-xs font-bold uppercase tracking-wider text-stone-700">5. Genre</label>
+                <select id="ans-genre" required class="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-sm text-stone-900 focus:border-red-800 focus:ring-2 focus:ring-red-800/20 outline-none">
+                  <option value="">-- Select Genre --</option>
+                </select>
+                <p class="feedback-msg hidden"></p>
+              </div>
+            </div>
+
+            <!-- 6, 7 & 8. Sacred/Secular, Liturgical/Non-Liturgical, Language -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="question-block p-3 rounded-xl border border-stone-200/90 bg-white space-y-1.5 transition">
+                <label for="ans-sacred" class="block text-xs font-bold uppercase tracking-wider text-stone-700">6. Sacred / Secular</label>
+                <select id="ans-sacred" required class="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-sm text-stone-900 focus:border-red-800 focus:ring-2 focus:ring-red-800/20 outline-none">
+                  <option value="">-- Select --</option>
+                  <option value="Sacred">Sacred</option>
+                  <option value="Secular">Secular</option>
+                </select>
+                <p class="feedback-msg hidden"></p>
+              </div>
+
+              <div class="question-block p-3 rounded-xl border border-stone-200/90 bg-white space-y-1.5 transition">
+                <label for="ans-liturgical" class="block text-xs font-bold uppercase tracking-wider text-stone-700">7. Liturgical Status</label>
+                <select id="ans-liturgical" required class="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-sm text-stone-900 focus:border-red-800 focus:ring-2 focus:ring-red-800/20 outline-none">
+                  <option value="">-- Select --</option>
+                  <option value="Liturgical">Liturgical</option>
+                  <option value="Non-Liturgical">Non-Liturgical</option>
+                </select>
+                <p class="feedback-msg hidden"></p>
+              </div>
+
+              <div class="question-block p-3 rounded-xl border border-stone-200/90 bg-white space-y-1.5 transition">
+                <label for="ans-language" class="block text-xs font-bold uppercase tracking-wider text-stone-700">8. Language</label>
+                <select id="ans-language" required class="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-sm text-stone-900 focus:border-red-800 focus:ring-2 focus:ring-red-800/20 outline-none">
+                  <option value="">-- Select --</option>
+                  <option value="Latin">Latin</option>
+                  <option value="German">German</option>
+                  <option value="English">English</option>
+                  <option value="Italian">Italian</option>
+                  <option value="Instrumental (No text)">Instrumental (No text)</option>
+                </select>
+                <p class="feedback-msg hidden"></p>
+              </div>
+            </div>
+
+            <!-- 9. Texture -->
+            <div class="question-block p-3 rounded-xl border border-stone-200/90 bg-white space-y-1.5 transition">
+              <label for="ans-texture" class="block text-xs font-bold uppercase tracking-wider text-stone-700">9. Texture (Monophonic / Homophonic / Polyphonic)</label>
+              <select id="ans-texture" required class="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-sm text-stone-900 focus:border-red-800 focus:ring-2 focus:ring-red-800/20 outline-none">
+                <option value="">-- Select Texture --</option>
+              </select>
+              <p class="feedback-msg hidden"></p>
+            </div>
+
+            <!-- 10. Topic -->
+            <div class="question-block p-3 rounded-xl border border-stone-200/90 bg-white space-y-1.5 transition">
+              <label for="ans-topic" class="block text-xs font-bold uppercase tracking-wider text-stone-700">10. Topic / Text Subject</label>
+              <select id="ans-topic" required class="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-sm text-stone-900 focus:border-red-800 focus:ring-2 focus:ring-red-800/20 outline-none">
+                <option value="">-- Select Topic --</option>
+              </select>
+              <p class="feedback-msg hidden"></p>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="pt-2 flex flex-wrap items-center justify-end gap-3">
+              <button type="submit" id="submit-exam-btn" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-red-900 hover:bg-red-800 text-amber-50 font-bold text-sm shadow-md transition active:scale-95">
+                ✓ Check Answers &amp; Reveal Work
+              </button>
+            </div>
+          </form>
+
+          <!-- Result Summary Banner -->
+          <div id="exam-result-card" class="hidden bg-stone-900 text-stone-100 rounded-2xl p-5 border border-amber-500/40 shadow-xl space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="result-score-badge" class="px-3 py-1 rounded-full bg-amber-500 text-stone-950 font-bold text-xs"></span>
+              <button type="button" onclick="loadNextExamPiece()" class="px-4 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold text-xs transition">
+                Next Mystery Piece ≫
+              </button>
+            </div>
+            <div>
+              <h3 id="result-piece-title" class="font-serif-display text-2xl font-bold text-amber-50"></h3>
+              <p id="result-piece-summary" class="text-xs sm:text-sm text-stone-300 mt-1"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODE 2: STUDY GUIDE & MASTER MATRIX                                   -->
+    <!-- ===================================================================== -->
+    <section id="view-study" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-stone-200/90 shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="filterStudyGuide('ALL')" id="filter-ALL" class="study-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-900 text-amber-50 border border-stone-300 transition">All Works (14)</button>
+          <button type="button" onclick="filterStudyGuide('Renaissance Sacred Music')" id="filter-Renaissance Sacred Music" class="study-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-stone-700 border border-stone-300 hover:bg-stone-100 transition">Renaissance Sacred</button>
+          <button type="button" onclick="filterStudyGuide('Renaissance Secular Music')" id="filter-Renaissance Secular Music" class="study-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-stone-700 border border-stone-300 hover:bg-stone-100 transition">Renaissance Secular</button>
+          <button type="button" onclick="filterStudyGuide('Baroque Secular Music')" id="filter-Baroque Secular Music" class="study-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-stone-700 border border-stone-300 hover:bg-stone-100 transition">Baroque Secular</button>
+          <button type="button" onclick="filterStudyGuide('Baroque Sacred Music')" id="filter-Baroque Sacred Music" class="study-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-stone-700 border border-stone-300 hover:bg-stone-100 transition">Baroque Sacred</button>
+        </div>
+
+        <input id="study-search" type="text" oninput="renderStudyCards()" placeholder="Search composer, genre, country, language..."
+               class="w-full sm:w-64 rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2 text-xs sm:text-sm text-stone-900 focus:border-red-800 outline-none" />
+      </div>
+
+      <div id="study-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODE 3: RAPID-FIRE FLASHCARD DRILL MODE                               -->
+    <!-- ===================================================================== -->
+    <section id="view-drill" class="hidden max-w-3xl mx-auto space-y-5">
+      <div class="bg-white rounded-2xl border border-stone-200/90 shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <label for="drill-focus" class="text-xs font-bold uppercase tracking-wider text-stone-500">Drill Focus:</label>
+          <select id="drill-focus" onchange="nextFlashcard()" class="rounded-xl border border-stone-300 bg-stone-50 px-3 py-1.5 text-xs sm:text-sm font-semibold text-stone-900 outline-none">
+            <option value="composer">Composer &amp; Origin Country</option>
+            <option value="era">Era/Century &amp; Genre</option>
+            <option value="sacred">Sacred/Secular &amp; Liturgical Status</option>
+            <option value="texture">Texture &amp; Language</option>
+            <option value="clue">Ear Clues → Identify Work</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-4 text-xs font-semibold text-stone-600">
+          <span>Streak: <strong id="drill-streak" class="text-red-900">0</strong> 🔥</span>
+          <span>Card #<strong id="drill-counter">1</strong></span>
+        </div>
+      </div>
+
+      <div onclick="flipFlashcard()" class="cursor-pointer bg-white rounded-3xl border border-stone-200 shadow-lg p-6 sm:p-10 min-h-[280px] flex flex-col justify-between transition hover:border-amber-400">
+        <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-red-900">
+          <span id="drill-category-tag">PROMPT</span>
+          <span id="drill-side-badge" class="px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-600">Front</span>
+        </div>
+
+        <div id="drill-front" class="my-6 text-center space-y-2">
+          <h3 id="drill-prompt" class="font-serif-display text-2xl sm:text-3xl font-bold text-stone-900"></h3>
+          <p id="drill-subprompt" class="text-xs sm:text-sm text-stone-500 font-medium"></p>
+        </div>
+
+        <div id="drill-back" class="hidden my-6 text-center space-y-2">
+          <h3 id="drill-answer" class="font-serif-display text-2xl sm:text-3xl font-bold text-emerald-800"></h3>
+          <p id="drill-answer-detail" class="text-xs sm:text-sm text-stone-600"></p>
+        </div>
+
+        <p class="text-center text-[11px] text-stone-400 font-medium">Click anywhere on the card to flip</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <button type="button" onclick="recordDrillResult(false)" class="py-3 px-4 rounded-2xl bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold text-xs sm:text-sm transition">
+          ↻ Needs Practice
+        </button>
+        <button type="button" onclick="recordDrillResult(true)" class="py-3 px-4 rounded-2xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm shadow transition">
+          ✓ Got It! Next Card
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Customize Playlist Links Modal -->
+  <div id="playlist-modal" class="hidden fixed inset-0 z-50 bg-stone-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-[#faf8f5] border border-stone-300 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-stone-900 text-stone-100 flex items-center justify-between">
+        <div>
+          <h3 class="font-serif-display text-xl font-bold text-amber-50">Customize Class Playlist YouTube Links</h3>
+          <p class="text-xs text-stone-400">Paste any YouTube URL or 11-character Video ID from your class playlist to override the default recording.</p>
+        </div>
+        <button type="button" onclick="closePlaylistModal()" class="text-stone-400 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+      <div id="playlist-modal-list" class="p-5 overflow-y-auto space-y-3 flex-1"></div>
+      <div class="px-5 py-3.5 bg-stone-200/70 border-t border-stone-300 flex flex-wrap items-center justify-between gap-2">
+        <button type="button" onclick="resetCustomLinks()" class="text-xs font-semibold text-red-900 hover:underline">Reset All to Defaults</button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closePlaylistModal()" class="px-4 py-2 rounded-xl bg-stone-300 hover:bg-stone-400 text-stone-800 text-xs font-bold">Cancel</button>
+          <button type="button" onclick="saveCustomLinks()" class="px-4 py-2 rounded-xl bg-red-900 hover:bg-red-800 text-amber-50 text-xs font-bold">Save Links</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // COMPLETE DATASET OF ALL 14 STUDY GUIDE WORKS
+    // =========================================================================
+    const REPERTOIRE = [
+      {
+        id: "luther_ein_feste",
+        studyCategory: "Renaissance Sacred Music",
+        title: "Ein' feste Burg (Chorale)",
+        composer: "Martin Luther",
+        country: "Germany",
+        era: "Renaissance",
+        eraDate: "Renaissance — 16th Century (1533)",
+        sacredSecular: "Sacred",
+        liturgical: "Liturgical",
+        liturgicalNote: "Liturgical (Lutheran hymn/chorale)",
+        genre: "Chorale",
+        language: "German",
+        topic: "God as a mighty fortress / Reformation faith (based on Psalm 46)",
+        texture: "Monophonic / Homophonic (chorale melody & 4-part harmonization)",
+        ytIds: ["uI7QMtXBLgY", "nDdHtOSHIXE", "fHYKqQpJw2I"],
+        archiveQueries: ["Ein feste Burg Luther", "A Mighty Fortress Is Our God choir"],
+        commonsQuery: "Ein feste Burg",
+        estDuration: 155,
+        movements: [{ label: "Chorale (1533)", sec: 0 }],
+        earClue: "Bold, march-like rhythmic hymn tune sung in German with strong, syllabic chordal declamation."
+      },
+      {
+        id: "byrd_sing_joyfully",
+        studyCategory: "Renaissance Sacred Music",
+        title: "Sing Joyfully unto God (Full Anthem)",
+        composer: "William Byrd",
+        country: "England",
+        era: "Renaissance",
+        eraDate: "Renaissance — 16th Century (1580s–90s)",
+        sacredSecular: "Sacred",
+        liturgical: "Liturgical",
+        liturgicalNote: "Liturgical (Anglican church service)",
+        genre: "Full Anthem",
+        language: "English",
+        topic: "Joyful praise to God with instruments & trumpets (Psalm 81:1–4)",
+        texture: "Polyphonic (6-voice imitative polyphony with vivid word painting)",
+        ytIds: ["9uK9nVVbGHw", "e6JfcFhs9Y8", "8ej8ZiQp-h4"],
+        archiveQueries: ["Sing Joyfully William Byrd", "William Byrd anthem choir"],
+        commonsQuery: "Sing joyfully Byrd",
+        estDuration: 170,
+        movements: [{ label: "Full Anthem", sec: 0 }],
+        earClue: "Unaccompanied English choir with bright imitative entrances and lively word-painting on 'blow the trumpet.'"
+      },
+      {
+        id: "palestrina_pope_marcellus",
+        studyCategory: "Renaissance Sacred Music",
+        title: "Pope Marcellus Mass: Credo",
+        composer: "Giovanni Pierluigi da Palestrina",
+        country: "Italy",
+        era: "Renaissance",
+        eraDate: "Renaissance — 16th Century (ca. 1560)",
+        sacredSecular: "Sacred",
+        liturgical: "Liturgical",
+        liturgicalNote: "Liturgical (Roman Catholic Mass Ordinary)",
+        genre: "Mass",
+        language: "Latin",
+        topic: "Nicene Creed / Statement of Christian belief ('Credo in unum Deum')",
+        texture: "Polyphonic (smooth 6-voice polyphony with homorhythmic text clarity)",
+        ytIds: ["ZKyofaUUO9U", "7cuk9bRa8zo", "zh3n_IzUv4U"],
+        archiveQueries: ["Missa Papae Marcelli Credo Palestrina", "Palestrina Pope Marcellus Mass"],
+        commonsQuery: "Missa Papae Marcelli",
+        estDuration: 420,
+        movements: [{ label: "Credo", sec: 0 }],
+        earClue: "A cappella Latin choir singing serene Renaissance counterpoint where the sacred words remain crystal clear."
+      },
+      {
+        id: "susato_danserye",
+        studyCategory: "Renaissance Secular Music",
+        title: "Dances from Danserye: Pavane & Galliard 'La dona'",
+        composer: "Tielman Susato (publisher)",
+        country: "Flanders / Low Countries (Belgium)",
+        era: "Renaissance",
+        eraDate: "Renaissance — 16th Century (1515 / pub. 1551)",
+        sacredSecular: "Secular",
+        liturgical: "Non-Liturgical",
+        liturgicalNote: "Non-liturgical (courtly social dance)",
+        genre: "Renaissance Dance Suite (Pavane & Galliard)",
+        language: "Instrumental (No text)",
+        topic: "Courtly social dancing (stately duple Pavane paired with leaping triple Galliard)",
+        texture: "Homophonic (dance-like chordal accompaniment with ornamented melody)",
+        ytIds: ["Ln7ea-5dsoo", "uxqVS6K9UXs", "R4K4XQlQMHM"],
+        archiveQueries: ["Susato Danserye", "Tielman Susato Pavane"],
+        commonsQuery: "Danserye Susato",
+        estDuration: 185,
+        movements: [
+          { label: "Pavane (Duple)", sec: 0 },
+          { label: "Galliard (Triple)", sec: 95 }
+        ],
+        earClue: "Renaissance wind/brass & percussion consort playing a slow, stately 2-beat Pavane followed by a bouncy 3-beat Galliard."
+      },
+      {
+        id: "gabrieli_sonata_pian",
+        studyCategory: "Renaissance Sacred Music",
+        title: "Sonata pian e forte (from Sacrae symphoniae)",
+        composer: "Giovanni Gabrieli",
+        country: "Italy",
+        era: "Renaissance",
+        eraDate: "Renaissance — Late 16th Century (1597)",
+        sacredSecular: "Sacred",
+        liturgical: "Liturgical",
+        liturgicalNote: "Liturgical (performed during Venetian St. Mark's services)",
+        genre: "Instrumental Sonata (Polychoral Canzona)",
+        language: "Instrumental (No text)",
+        topic: "Sacred ceremonial acoustics & written dynamic contrast (piano vs. forte)",
+        texture: "Polyphonic / Polychoral (antiphonal brass/string choirs trading phrases)",
+        ytIds: ["QXRITlQBitc", "HJbbuTV5Q_I", "Jx2xgbBkjbg"],
+        archiveQueries: ["Sonata pian e forte Gabrieli", "Giovanni Gabrieli Sacrae Symphoniae"],
+        commonsQuery: "Sonata pian e forte",
+        estDuration: 260,
+        movements: [{ label: "Sonata pian e forte", sec: 0 }],
+        earClue: "Brass and low strings (cornetts & sackbuts) alternating between soft (piano) single choir and loud (forte) combined choirs."
+      },
+      {
+        id: "monteverdi_cruda_amarilli",
+        studyCategory: "Renaissance Secular Music",
+        title: "Cruda Amarilli (Madrigal)",
+        composer: "Claudio Monteverdi",
+        country: "Italy",
+        era: "Renaissance",
+        eraDate: "Renaissance — Late 16th Century (late 1590s)",
+        sacredSecular: "Secular",
+        liturgical: "Non-Liturgical",
+        liturgicalNote: "Non-liturgical (aristocratic chamber entertainment)",
+        genre: "Madrigal",
+        language: "Italian",
+        topic: "Unrequited pastoral love & bitter heartbreak ('Cruel Amaryllis')",
+        texture: "Polyphonic (5-voice expressive polyphony with bold dissonances / seconda pratica)",
+        ytIds: ["Q_o1xDJyiOU", "X6_zAZ7Mrdg", "2b8cOnCsuZo"],
+        archiveQueries: ["Cruda Amarilli Monteverdi", "Claudio Monteverdi Madrigals"],
+        commonsQuery: "Cruda Amarilli",
+        estDuration: 175,
+        movements: [{ label: "Madrigal", sec: 0 }],
+        earClue: "Unaccompanied 5-voice Italian vocal ensemble with dramatic, unprepared dissonances on words like 'cruda' (cruel)."
+      },
+      {
+        id: "monteverdi_orfeo",
+        studyCategory: "Baroque Secular Music",
+        title: "Orfeo: Toccata / 'Vi ricorda o boschi ombrosi' / 'Tu se' morta'",
+        composer: "Claudio Monteverdi",
+        country: "Italy",
+        era: "Baroque",
+        eraDate: "Baroque — Early 17th Century (1607)",
+        sacredSecular: "Secular",
+        liturgical: "Non-Liturgical",
+        liturgicalNote: "Non-liturgical (court opera)",
+        genre: "Opera (Toccata, Aria/Canzonetta & Recitative)",
+        language: "Italian",
+        topic: "Myth of Orpheus & Eurydice — fanfare, pastoral joy, and grief-stricken lament",
+        texture: "Homophonic / Monody (solo voice with basso continuo; brass fanfare in Toccata)",
+        ytIds: ["MIW3PRVQehw", "u0qkP1kvEdQ", "b2y4oIRn-3g"],
+        archiveQueries: ["Monteverdi Orfeo Toccata", "Monteverdi L'Orfeo"],
+        commonsQuery: "Orfeo Monteverdi",
+        estDuration: 420,
+        movements: [
+          { label: "Toccata", sec: 0 },
+          { label: "Vi ricorda (Aria)", sec: 95 },
+          { label: "Tu se' morta (Recit)", sec: 230 }
+        ],
+        earClue: "Either bright brass fanfare (Toccata), dance-like Italian strophic song ('Vi ricorda'), or sparse emotional male recitative ('Tu se' morta')."
+      },
+      {
+        id: "jacquet_suite_aminor",
+        studyCategory: "Baroque Secular Music",
+        title: "Suite No. 3 in A minor (Allemande, Courante, Sarabande, Gigue)",
+        composer: "Élisabeth Jacquet de la Guerre",
+        country: "France",
+        era: "Baroque",
+        eraDate: "Baroque — 17th Century (1687)",
+        sacredSecular: "Secular",
+        liturgical: "Non-Liturgical",
+        liturgicalNote: "Non-liturgical (salon / court keyboard music)",
+        genre: "Keyboard Suite",
+        language: "Instrumental (No text)",
+        topic: "Stylized international Baroque court dances (Allemande, Courante, Sarabande, Gigue)",
+        texture: "Polyphonic / Homophonic (idiomatic harpsichord counterpoint & style brisé)",
+        ytIds: ["dgprMUQK_GI", "_wYhLVX5kPQ", "RyK3Wt1t8oM"],
+        archiveQueries: ["Jacquet de la Guerre harpsichord", "Jacquet de la Guerre Suite"],
+        commonsQuery: "Jacquet de la Guerre",
+        estDuration: 920,
+        movements: [
+          { label: "Allemande", sec: 129 },
+          { label: "Courante", sec: 336 },
+          { label: "Sarabande", sec: 633 },
+          { label: "Gigue", sec: 767 }
+        ],
+        earClue: "Solo French harpsichord playing binary-form Baroque dances with rich ornamentation and broken-chord texture."
+      },
+      {
+        id: "purcell_dido_lament",
+        studyCategory: "Baroque Secular Music",
+        title: "Dido and Aeneas: 'Thy Hand, Belinda' & 'When I Am Laid in Earth'",
+        composer: "Henry Purcell",
+        country: "England",
+        era: "Baroque",
+        eraDate: "Baroque — 17th Century (1689)",
+        sacredSecular: "Secular",
+        liturgical: "Non-Liturgical",
+        liturgicalNote: "Non-liturgical (English Baroque opera)",
+        genre: "Opera (Recitative & Ground Bass Aria / Lament)",
+        language: "English",
+        topic: "Queen Dido's tragic farewell and suicide after Aeneas abandons Carthage (Aeneid)",
+        texture: "Homophonic (solo soprano over descending chromatic ground bass ostinato)",
+        ytIds: ["bf92jTgicGg", "uGQq3HcOB0Y", "ou8A0g_jYyA"],
+        archiveQueries: ["When I am laid in earth Purcell", "Dido and Aeneas Lament Purcell"],
+        commonsQuery: "Dido and Aeneas Purcell",
+        estDuration: 290,
+        movements: [
+          { label: "Thy Hand, Belinda", sec: 0 },
+          { label: "When I Am Laid (Lament)", sec: 65 }
+        ],
+        earClue: "English soprano singing sparse recitative ('Thy hand, Belinda') followed by a repeating 5-bar descending bass line ('Remember me!')."
+      },
+      {
+        id: "corelli_trio_sonata",
+        studyCategory: "Baroque Sacred Music",
+        title: "Trio Sonata, Op. 3, No. 2 (Grave, Allegro, Adagio, Allegro)",
+        composer: "Arcangelo Corelli",
+        country: "Italy",
+        era: "Baroque",
+        eraDate: "Baroque — 17th Century (1680s)",
+        sacredSecular: "Sacred",
+        liturgical: "Liturgical",
+        liturgicalNote: "Liturgical (Sonata da chiesa / Church Sonata)",
+        genre: "Trio Sonata (Sonata da chiesa)",
+        language: "Instrumental (No text)",
+        topic: "Four-movement abstract instrumental church sonata (Slow–Fast–Slow–Fast)",
+        texture: "Polyphonic (imitative counterpoint between two violins over basso continuo)",
+        ytIds: ["ozEfJugPMe4", "CwJRzYv6HNI", "wH64J5f-DHY"],
+        archiveQueries: ["Corelli Trio Sonata Op 3", "Arcangelo Corelli Sonata"],
+        commonsQuery: "Corelli Trio Sonata",
+        estDuration: 390,
+        movements: [
+          { label: "Grave (0:00)", sec: 0 },
+          { label: "Allegro (2:09)", sec: 129 },
+          { label: "Adagio (3:07)", sec: 187 },
+          { label: "Allegro (5:13)", sec: 313 }
+        ],
+        earClue: "Two violins weaving in tight imitation plus cello/organ continuo in four movements: Grave (0:00), Allegro (2:09), Adagio (3:07), Allegro (5:13)."
+      },
+      {
+        id: "vivaldi_violin_concerto",
+        studyCategory: "Baroque Secular Music",
+        title: "Concerto for Violin & Orchestra in A minor, Op. 3, No. 6: Allegro",
+        composer: "Antonio Vivaldi",
+        country: "Italy",
+        era: "Baroque",
+        eraDate: "Baroque — Late Baroque / 18th Century (1710)",
+        sacredSecular: "Secular",
+        liturgical: "Non-Liturgical",
+        liturgicalNote: "Non-liturgical (concert / Venetian Ospedale performance)",
+        genre: "Solo Concerto (Ritornello form)",
+        language: "Instrumental (No text)",
+        topic: "Virtuosic contrast between solo violin episodes and full string orchestra ritornellos",
+        texture: "Homophonic / Polyphonic (driving ritornello theme alternating with solo figuration)",
+        ytIds: ["uQNJDowTuvk", "BL-KzcwHDbY", "eTPiZup0QmM"],
+        archiveQueries: ["Vivaldi Violin Concerto A minor Op 3 No 6", "Vivaldi RV 356"],
+        commonsQuery: "Vivaldi RV 356",
+        estDuration: 215,
+        movements: [{ label: "Allegro (Ritornello)", sec: 0 }],
+        earClue: "Energetic A-minor string orchestra opening theme that keeps returning (ritornello) between rapid solo violin passages."
+      },
+      {
+        id: "bach_prelude_fugue_aminor",
+        studyCategory: "Baroque Sacred Music",
+        title: "Prelude and Fugue in A Minor, BWV 543 (Prelude & Fugue)",
+        composer: "Johann Sebastian Bach",
+        country: "Germany",
+        era: "Baroque",
+        eraDate: "Baroque — Late Baroque / 18th Century (ca. 1715)",
+        sacredSecular: "Sacred",
+        liturgical: "Liturgical",
+        liturgicalNote: "Liturgical (German Lutheran church organ repertoire)",
+        genre: "Prelude and Fugue",
+        language: "Instrumental (No text)",
+        topic: "Virtuosic organ improvisation (Prelude) paired with strict imitative counterpoint (Fugue)",
+        texture: "Polyphonic (4-voice imitative fugue with pedal solo & virtuosic prelude)",
+        ytIds: ["x2l9ewi-_dU", "eqAzbl_aZJ4", "y4IAD6OKVzU"],
+        archiveQueries: ["Bach BWV 543 organ", "Prelude and Fugue in A minor BWV 543"],
+        commonsQuery: "BWV 543",
+        estDuration: 580,
+        movements: [
+          { label: "Prelude", sec: 0 },
+          { label: "Fugue", sec: 254 }
+        ],
+        earClue: "Solo pipe organ! Sweeping flourishes & pedal solo in the Prelude, followed by a winding single-line subject building voice by voice."
+      },
+      {
+        id: "bach_nun_komm_cantata",
+        studyCategory: "Baroque Sacred Music",
+        title: "Cantata: Nun komm, der Heiden Heiland, BWV 62 — Chorus",
+        composer: "Johann Sebastian Bach",
+        country: "Germany",
+        era: "Baroque",
+        eraDate: "Baroque — Late Baroque / 18th Century (1724)",
+        sacredSecular: "Sacred",
+        liturgical: "Liturgical",
+        liturgicalNote: "Liturgical (Lutheran service for First Sunday of Advent)",
+        genre: "Church Cantata (Chorale Fantasia Chorus)",
+        language: "German",
+        topic: "Advent expectation / Coming of the Savior of the Gentiles (Luther's Advent hymn)",
+        texture: "Polyphonic (orchestral ritornello + contrapuntal voices around long-note soprano chorale)",
+        ytIds: ["7oj63klgeEg", "avQibVjbzpo", "MzWJsRjanC4"],
+        archiveQueries: ["Nun komm der Heiden Heiland Bach", "Bach BWV 62"],
+        commonsQuery: "Nun komm der Heiden Heiland",
+        estDuration: 340,
+        movements: [{ label: "Opening Chorus", sec: 0 }],
+        earClue: "Baroque orchestra + German choir where sopranos sing the slow hymn tune in long notes while lower voices weave fast counterpoint."
+      },
+      {
+        id: "handel_messiah",
+        studyCategory: "Baroque Sacred Music",
+        title: "Messiah: 'For Unto Us a Child is Born' & 'He Was Despised'",
+        composer: "George Frideric Handel",
+        country: "England",
+        era: "Baroque",
+        eraDate: "Baroque — Late Baroque / 18th Century (1742)",
+        sacredSecular: "Sacred",
+        liturgical: "Non-Liturgical",
+        liturgicalNote: "Non-liturgical (sacred concert oratorio performed in theaters)",
+        genre: "Oratorio (Chorus & Da Capo Aria)",
+        language: "English",
+        topic: "Biblical prophecy of Christ's birth (Isaiah 9:6) & suffering/rejection (Isaiah 53:3)",
+        texture: "Polyphonic & Homophonic (imitative runs + massive chords on 'Wonderful!'; homophonic aria)",
+        ytIds: ["MS3vpAWW2Zc", "FJ9wS2J0GOs", "2-QV_I-xseA"],
+        archiveQueries: ["For unto us a child is born Handel Messiah", "Handel Messiah"],
+        commonsQuery: "For unto us a child is born",
+        estDuration: 250,
+        movements: [
+          { label: "For Unto Us a Child is Born", sec: 0 },
+          { label: "He Was Despised", sec: 0 }
+        ],
+        earClue: "English text! Joyful bouncy choral runs exploding into grand chords on 'Wonderful! Counsellor!' OR slow, sorrowful alto aria."
+      }
+    ];
+
+    // =========================================================================
+    // STATE MANAGEMENT & LOCALSTORAGE MASTERY + CUSTOM PLAYLIST LINKS
+    // =========================================================================
+    let masteryMap = {};
+    let customLinksMap = {};
+    try {
+      masteryMap = JSON.parse(localStorage.getItem('music_hist_mastery_v1') || '{}');
+      customLinksMap = JSON.parse(localStorage.getItem('music_hist_custom_links_v1') || '{}');
+    } catch (e) {
+      masteryMap = {};
+      customLinksMap = {};
+    }
+
+    let currentPoolFilter = 'all';
+    let currentExamPiece = null;
+    let recordingIndex = 0;
+    let isBlindCoverOn = true;
+    let examGraded = false;
+    let sessionPoints = 0;
+    let sessionTotal = 0;
+    let trackCounter = 0;
+
+    let ytPlayer = null;
+    let ytApiReady = false;
+    let usingFallbackAudio = false;
+    let isPlaying = false;
+    let currentSec = 0;
+    let playbackTicker = null;
+
+    let studyFilter = 'ALL';
+    let currentDrillPiece = REPERTOIRE[0];
+    let isDrillFlipped = false;
+    let drillStreak = 0;
+    let drillCount = 1;
+
+    // =========================================================================
+    // INITIALIZATION & MODE SWITCHING
+    // =========================================================================
+    function showToast(msg, icon = '🎵') {
+      const banner = document.getElementById('toast-banner');
+      const iconEl = document.getElementById('toast-icon');
+      const msgEl = document.getElementById('toast-msg');
+      if (!banner || !msgEl) return;
+      if (iconEl) iconEl.textContent = icon;
+      msgEl.textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3600);
+    }
+
+    function switchMode(mode) {
+      ['exam', 'study', 'drill'].forEach(m => {
+        const view = document.getElementById(`view-${m}`);
+        const tab = document.getElementById(`tab-${m}`);
+        if (view) view.classList.toggle('hidden', m !== mode);
+        if (tab) {
+          if (m === mode) {
+            tab.classList.add('bg-red-900', 'text-amber-50', 'shadow');
+            tab.classList.remove('text-stone-300', 'hover:text-white');
+          } else {
+            tab.classList.remove('bg-red-900', 'text-amber-50', 'shadow');
+            tab.classList.add('text-stone-300', 'hover:text-white');
+          }
+        }
+      });
+    }
+
+    function extractYouTubeId(input) {
+      if (!input) return '';
+      const trimmed = input.trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+      const match = trimmed.match(/(?:v=|\/embed\/|youtu\.be\/|\/v\/|\/shorts\/)([a-zA-Z0-9_-]{11})/);
+      return match ? match[1] : trimmed;
+    }
+
+    function getCustomOrDefaultVideoId(piece, idx = 0) {
+      if (!piece) return '';
+      const customRaw = customLinksMap[piece.id];
+      const customId = customRaw ? extractYouTubeId(customRaw) : '';
+      const list = customId ? [customId, ...piece.ytIds] : piece.ytIds;
+      return list[idx % list.length] || piece.ytIds[0];
+    }
+
+    function getActiveVideoId(piece) {
+      return getCustomOrDefaultVideoId(piece, recordingIndex);
+    }
+
+    function populateExamDropdowns() {
+      const uniqueSorted = (arr) => [...new Set(arr)].sort((a, b) => a.localeCompare(b));
+      const fillSelect = (id, values) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const firstOpt = el.options[0] ? el.options[0].outerHTML : '<option value="">-- Select --</option>';
+        el.innerHTML = firstOpt + values.map(v => `<option value="${v.replace(/"/g, '&quot;')}">${v}</option>`).join('');
+      };
+
+      fillSelect('ans-title', REPERTOIRE.map(p => p.title));
+      fillSelect('ans-composer', uniqueSorted(REPERTOIRE.map(p => p.composer)));
+      fillSelect('ans-country', uniqueSorted(REPERTOIRE.map(p => p.country)));
+      fillSelect('ans-eraDate', uniqueSorted(REPERTOIRE.map(p => p.eraDate)));
+      fillSelect('ans-genre', uniqueSorted(REPERTOIRE.map(p => p.genre)));
+      fillSelect('ans-texture', uniqueSorted(REPERTOIRE.map(p => p.texture)));
+      fillSelect('ans-topic', uniqueSorted(REPERTOIRE.map(p => p.topic)));
+    }
+
+    function isSandboxedOrLocalEnv() {
+      try {
+        return (
+          window.location.protocol === 'file:' ||
+          window.location.origin === 'null' ||
+          !window.location.origin.startsWith('http') ||
+          window.self !== window.top
+        );
+      } catch (e) {
+        return true;
+      }
+    }
+
+    function buildSafeYouTubeEmbedUrl(videoId, startSec = 0, autoPlay = false) {
+      const params = new URLSearchParams({
+        enablejsapi: '1',
+        rel: '0',
+        modestbranding: '1',
+        playsinline: '1',
+        start: String(Math.max(0, Math.floor(startSec || 0))),
+        autoplay: autoPlay ? '1' : '0'
+      });
+      try {
+        if (window.location.origin && window.location.origin.startsWith('http')) {
+          params.set('origin', window.location.origin);
+        }
+      } catch (e) {}
+      return `https://www.youtube.com/embed/${videoId}?${params.toString()}`;
+    }
+
+    // Live Classical Audio Stream Resolver (Internet Archive + Wikimedia Commons)
+    const resolvedStreamCache = {};
+
+    async function searchInternetArchiveAudio(query) {
+      try {
+        const searchUrl = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(query + ' AND mediatype:audio')}&fl[]=identifier&fl[]=title&rows=6&page=1&output=json`;
+        const res = await fetch(searchUrl);
+        if (!res.ok) return null;
+        const data = await res.json();
+        const docs = data?.response?.docs || [];
+        for (const doc of docs) {
+          if (!doc.identifier) continue;
+          const metaRes = await fetch(`https://archive.org/metadata/${encodeURIComponent(doc.identifier)}`);
+          if (!metaRes.ok) continue;
+          const meta = await metaRes.json();
+          const files = meta?.files || [];
+          const audioFile = files.find(f =>
+            f.name &&
+            /\.(mp3|ogg|oga|m4a)$/i.test(f.name) &&
+            !/_64kb\.mp3$/i.test(f.name)
+          ) || files.find(f => f.name && /\.(mp3|ogg|oga)$/i.test(f.name));
+          if (audioFile) {
+            return `https://archive.org/download/${encodeURIComponent(doc.identifier)}/${encodeURIComponent(audioFile.name)}`;
+          }
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    async function searchWikimediaCommonsAudio(query) {
+      if (!query) return null;
+      try {
+        const apiUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(query + ' filetype:audio')}&gsrnamespace=6&gsrlimit=6&prop=imageinfo&iiprop=url|mime&format=json&origin=*`;
+        const res = await fetch(apiUrl);
+        if (!res.ok) return null;
+        const data = await res.json();
+        const pages = Object.values(data?.query?.pages || {});
+        for (const page of pages) {
+          const info = page?.imageinfo?.[0];
+          if (info && info.url && /\.(ogg|oga|mp3|wav|flac)$/i.test(info.url)) {
+            return info.url;
+          }
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    async function resolveRealAudioStream(piece) {
+      if (!piece) return null;
+      if (resolvedStreamCache[piece.id]) return resolvedStreamCache[piece.id];
+
+      // 1. Try Wikimedia Commons first (fast direct OGG/MP3)
+      const wikimediaUrl = await searchWikimediaCommonsAudio(piece.commonsQuery);
+      if (wikimediaUrl) {
+        resolvedStreamCache[piece.id] = wikimediaUrl;
+        return wikimediaUrl;
+      }
+
+      // 2. Search Internet Archive classical audio recordings
+      for (const q of (piece.archiveQueries || [])) {
+        const archiveUrl = await searchInternetArchiveAudio(q);
+        if (archiveUrl) {
+          resolvedStreamCache[piece.id] = archiveUrl;
+          return archiveUrl;
+        }
+      }
+
+      return null;
+    }
+
+    async function activateFallbackAudioStream(startSec = 0, autoPlay = true) {
+      const audioEl = document.getElementById('fallback-audio');
+      if (!audioEl || !currentExamPiece) return;
+      usingFallbackAudio = true;
+
+      const statusEl = document.getElementById('player-status-text');
+      const modeBadge = document.getElementById('time-mode-badge');
+      const playLabel = document.getElementById('play-btn-label');
+      if (playLabel) playLabel.textContent = 'Loading...';
+      if (statusEl) statusEl.textContent = 'Fetching classical recording...';
+      if (modeBadge) modeBadge.textContent = 'Classical Audio Stream';
+
+      const iframe = document.getElementById('yt-iframe');
+      if (iframe && iframe.src !== 'about:blank') {
+        iframe.src = 'about:blank';
+      }
+
+      const streamUrl = await resolveRealAudioStream(currentExamPiece);
+      if (!streamUrl) {
+        updateTransportButtonsUI();
+        showToast('Could not fetch stream — check internet or click YouTube ↗', '⚠️');
+        return;
+      }
+
+      if (audioEl.src !== streamUrl) {
+        audioEl.src = streamUrl;
+      }
+
+      const seekAndPlay = () => {
+        try {
+          if (startSec > 0 && isFinite(audioEl.duration)) {
+            audioEl.currentTime = Math.min(startSec, Math.max(0, audioEl.duration - 5));
+          }
+        } catch (e) {}
+        if (autoPlay) {
+          audioEl.play().then(() => {
+            isPlaying = true;
+            updateTransportButtonsUI();
+            applyBlindCurtainState();
+            if (statusEl) statusEl.textContent = 'Playing classical recording (Blind Mode)';
+          }).catch(() => {
+            isPlaying = false;
+            updateTransportButtonsUI();
+            showToast('Click the orange Play button once more to unlock audio.', '👆');
+          });
+        }
+      };
+
+      audioEl.onerror = () => {
+        delete resolvedStreamCache[currentExamPiece.id];
+        isPlaying = false;
+        updateTransportButtonsUI();
+        showToast('Stream format blocked by browser — try Next Mystery Piece or YouTube ↗', '⚠️');
+      };
+
+      if (audioEl.readyState >= 1) {
+        seekAndPlay();
+      } else {
+        audioEl.onloadedmetadata = seekAndPlay;
+      }
+
+      audioEl.ontimeupdate = () => {
+        currentSec = audioEl.currentTime || 0;
+        const dur = isFinite(audioEl.duration) && audioEl.duration > 0 ? audioEl.duration : (currentExamPiece?.estDuration || 180);
+        document.getElementById('time-current').textContent = formatTime(currentSec);
+        document.getElementById('seek-slider').value = Math.min(100, (currentSec / dur) * 100);
+      };
+
+      audioEl.onended = () => {
+        isPlaying = false;
+        updateTransportButtonsUI();
+        applyBlindCurtainState();
+      };
+    }
+
+    function onYouTubeIframeAPIReady() {
+      ytApiReady = true;
+      if (currentExamPiece) {
+        initOrLoadYouTubePlayer(getActiveVideoId(currentExamPiece), currentSec, isPlaying);
+      }
+    }
+
+    function initOrLoadYouTubePlayer(videoId, startSec = 0, autoPlay = false) {
+      const iframe = document.getElementById('yt-iframe');
+      if (!iframe || !videoId) return;
+
+      if (isSandboxedOrLocalEnv()) {
+        if (autoPlay) {
+          activateFallbackAudioStream(startSec, true);
+        }
+        return;
+      }
+
+      usingFallbackAudio = false;
+      const audioEl = document.getElementById('fallback-audio');
+      if (audioEl) {
+        audioEl.pause();
+      }
+
+      document.getElementById('time-mode-badge').textContent = 'Original YouTube Audio';
+      const targetSrc = buildSafeYouTubeEmbedUrl(videoId, startSec, autoPlay);
+      if (iframe.src !== targetSrc) {
+        iframe.src = targetSrc;
+      }
+
+      if (window.YT && window.YT.Player) {
+        if (!ytPlayer) {
+          ytPlayer = new YT.Player('yt-iframe', {
+            events: {
+              onReady: (e) => {
+                if (autoPlay) {
+                  e.target.unMute();
+                  e.target.setVolume(100);
+                  e.target.playVideo();
+                }
+              },
+              onStateChange: onPlayerStateChange,
+              onError: onPlayerError
+            }
+          });
+        }
+      }
+    }
+
+    function onPlayerStateChange(event) {
+      if (event.data === 1) {
+        isPlaying = true;
+        clearTimeout(window._ytWatchdog);
+        updateTransportButtonsUI();
+        applyBlindCurtainState();
+        startPlaybackTicker();
+      } else if (event.data === 2 || event.data === 0) {
+        isPlaying = false;
+        updateTransportButtonsUI();
+        applyBlindCurtainState();
+        stopPlaybackTicker();
+      }
+    }
+
+    function onPlayerError(event) {
+      clearTimeout(window._ytWatchdog);
+      if (event.data === 153 || event.data === 101 || event.data === 150) {
+        activateFallbackAudioStream(currentSec, true);
+        return;
+      }
+      if (currentExamPiece && recordingIndex < 2) {
+        switchBackupRecording(true);
+      } else {
+        activateFallbackAudioStream(currentSec, true);
+      }
+    }
+
+    function applyBlindCurtainState() {
+      const curtain = document.getElementById('title-mask-curtain');
+      const overlay = document.getElementById('blind-overlay');
+      const disc = document.getElementById('vinyl-disc');
+      const eq = document.getElementById('eq-bars');
+      const centerIcon = document.getElementById('disc-center-icon');
+
+      if (!isBlindCoverOn) {
+        curtain?.classList.add('hidden');
+        overlay?.classList.add('hidden');
+        return;
+      }
+
+      if (isPlaying) {
+        curtain?.classList.add('hidden');
+        overlay?.classList.remove('hidden');
+        disc?.classList.remove('vinyl-paused');
+        eq?.classList.remove('eq-paused');
+        if (centerIcon) centerIcon.textContent = '⏸';
+      } else {
+        overlay?.classList.add('hidden');
+        curtain?.classList.remove('hidden');
+        disc?.classList.add('vinyl-paused');
+        eq?.classList.add('eq-paused');
+        if (centerIcon) centerIcon.textContent = '▶';
+      }
+    }
+
+    function toggleBlindCover() {
+      isBlindCoverOn = !isBlindCoverOn;
+      document.getElementById('blind-icon').textContent = isBlindCoverOn ? '🙈' : '👁️';
+      document.getElementById('blind-text').textContent = isBlindCoverOn ? 'Blind Cover: ON' : 'Blind Cover: OFF';
+      applyBlindCurtainState();
+    }
+
+    function updateTransportButtonsUI() {
+      const icon = document.getElementById('play-btn-icon');
+      const label = document.getElementById('play-btn-label');
+      if (icon) icon.textContent = isPlaying ? '⏸' : '▶';
+      if (label) label.textContent = isPlaying ? 'Pause' : 'Play';
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${m}:${rem < 10 ? '0' : ''}${rem}`;
+    }
+
+    function startPlaybackTicker() {
+      stopPlaybackTicker();
+      playbackTicker = setInterval(() => {
+        if (!isPlaying || usingFallbackAudio) return;
+        if (ytPlayer && typeof ytPlayer.getCurrentTime === 'function') {
+          currentSec = ytPlayer.getCurrentTime() || currentSec;
+          const dur = (typeof ytPlayer.getDuration === 'function' && ytPlayer.getDuration() > 0)
+            ? ytPlayer.getDuration()
+            : (currentExamPiece?.estDuration || 180);
+          document.getElementById('time-current').textContent = formatTime(currentSec);
+          document.getElementById('seek-slider').value = Math.min(100, (currentSec / dur) * 100);
+        }
+      }, 500);
+    }
+
+    function stopPlaybackTicker() {
+      if (playbackTicker) {
+        clearInterval(playbackTicker);
+        playbackTicker = null;
+      }
+    }
+
+    // =========================================================================
+    // TRANSPORT ACTIONS (PLAY, PAUSE, RESTART, DROP NEEDLE, SWITCH RECORDING)
+    // =========================================================================
+    function togglePlayPause() {
+      const audioEl = document.getElementById('fallback-audio');
+
+      if (isSandboxedOrLocalEnv() || usingFallbackAudio) {
+        if (isPlaying) {
+          if (audioEl) audioEl.pause();
+          isPlaying = false;
+          updateTransportButtonsUI();
+          applyBlindCurtainState();
+        } else {
+          if (!audioEl || !audioEl.src) {
+            activateFallbackAudioStream(currentSec, true);
+          } else {
+            audioEl.play().then(() => {
+              isPlaying = true;
+              updateTransportButtonsUI();
+              applyBlindCurtainState();
+            }).catch(() => activateFallbackAudioStream(currentSec, true));
+          }
+        }
+        return;
+      }
+
+      if (isPlaying) {
+        isPlaying = false;
+        if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
+          ytPlayer.pauseVideo();
+        } else {
+          const iframe = document.getElementById('yt-iframe');
+          if (iframe) iframe.src = buildSafeYouTubeEmbedUrl(getActiveVideoId(currentExamPiece), currentSec, false);
+        }
+        updateTransportButtonsUI();
+        applyBlindCurtainState();
+      } else {
+        if (ytPlayer && typeof ytPlayer.playVideo === 'function') {
+          try {
+            ytPlayer.unMute();
+            ytPlayer.setVolume(100);
+            ytPlayer.playVideo();
+          } catch (e) {}
+        } else {
+          initOrLoadYouTubePlayer(getActiveVideoId(currentExamPiece), currentSec, true);
+        }
+
+        clearTimeout(window._ytWatchdog);
+        window._ytWatchdog = setTimeout(() => {
+          if (!isPlaying && !usingFallbackAudio) {
+            activateFallbackAudioStream(currentSec, true);
+          }
+        }, 1600);
+      }
+    }
+
+    function restartTrack() {
+      currentSec = 0;
+      document.getElementById('seek-slider').value = 0;
+      document.getElementById('time-current').textContent = '0:00';
+      const audioEl = document.getElementById('fallback-audio');
+      if ((isSandboxedOrLocalEnv() || usingFallbackAudio) && audioEl) {
+        audioEl.currentTime = 0;
+        if (!isPlaying) togglePlayPause();
+        return;
+      }
+      if (ytPlayer && typeof ytPlayer.seekTo === 'function') {
+        ytPlayer.seekTo(0, true);
+        ytPlayer.playVideo();
+      } else {
+        initOrLoadYouTubePlayer(getActiveVideoId(currentExamPiece), 0, true);
+      }
+    }
+
+    function seekToPercent(pct) {
+      const dur = currentExamPiece?.estDuration || 180;
+      const targetSec = Math.floor((Number(pct) / 100) * dur);
+      currentSec = targetSec;
+      document.getElementById('time-current').textContent = formatTime(targetSec);
+      const audioEl = document.getElementById('fallback-audio');
+      if ((isSandboxedOrLocalEnv() || usingFallbackAudio) && audioEl && isFinite(audioEl.duration)) {
+        audioEl.currentTime = (Number(pct) / 100) * audioEl.duration;
+        return;
+      }
+      if (ytPlayer && typeof ytPlayer.seekTo === 'function') {
+        ytPlayer.seekTo(targetSec, true);
+      } else {
+        initOrLoadYouTubePlayer(getActiveVideoId(currentExamPiece), targetSec, isPlaying);
+      }
+    }
+
+    function jumpToTimestamp(sec) {
+      currentSec = sec;
+      document.getElementById('time-current').textContent = formatTime(sec);
+      if (isSandboxedOrLocalEnv() || usingFallbackAudio) {
+        activateFallbackAudioStream(sec, true);
+        return;
+      }
+      if (ytPlayer && typeof ytPlayer.seekTo === 'function') {
+        ytPlayer.seekTo(sec, true);
+        ytPlayer.playVideo();
+      } else {
+        initOrLoadYouTubePlayer(getActiveVideoId(currentExamPiece), sec, true);
+      }
+    }
+
+    function dropTheNeedle() {
+      if (!currentExamPiece) return;
+      const dur = currentExamPiece.estDuration || 150;
+      const randomSec = Math.floor(15 + Math.random() * Math.max(20, dur - 35));
+      showToast(`Dropped needle at ${formatTime(randomSec)}!`, '🎲');
+      jumpToTimestamp(randomSec);
+    }
+
+    function switchBackupRecording(autoStart = true) {
+      recordingIndex = (recordingIndex + 1) % 3;
+      document.getElementById('recording-source-num').textContent = String(recordingIndex + 1);
+      document.getElementById('curtain-rec-badge').textContent = `Rec #${recordingIndex + 1}`;
+      usingFallbackAudio = false;
+      const vidId = getActiveVideoId(currentExamPiece);
+      document.getElementById('direct-yt-link').href = `https://www.youtube.com/watch?v=${vidId}`;
+      initOrLoadYouTubePlayer(vidId, currentSec, autoStart);
+    }
+
+    // =========================================================================
+    // BLIND EXAM POOL, PREPARATION & GRADING
+    // =========================================================================
+    function getFilteredExamPool() {
+      if (currentPoolFilter === 'Renaissance') {
+        return REPERTOIRE.filter(p => p.era === 'Renaissance');
+      }
+      if (currentPoolFilter === 'Baroque') {
+        return REPERTOIRE.filter(p => p.era === 'Baroque');
+      }
+      if (currentPoolFilter === 'unmastered') {
+        const unmastered = REPERTOIRE.filter(p => (masteryMap[p.id] || 0) < 8);
+        return unmastered.length > 0 ? unmastered : REPERTOIRE;
+      }
+      return REPERTOIRE;
+    }
+
+    function setExamPool(pool) {
+      currentPoolFilter = pool;
+      document.querySelectorAll('.pool-btn').forEach(btn => {
+        btn.classList.remove('bg-stone-900', 'text-white');
+        btn.classList.add('bg-stone-200/80', 'text-stone-700');
+      });
+      const activeBtn = document.getElementById(`pool-${pool}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('bg-stone-200/80', 'text-stone-700');
+        activeBtn.classList.add('bg-stone-900', 'text-white');
+      }
+      loadNextExamPiece();
+    }
+
+    function prepareExamPieceUI(piece, autoPlay = false, startSec = 0) {
+      currentExamPiece = piece;
+      recordingIndex = 0;
+      examGraded = false;
+      currentSec = startSec;
+      isPlaying = false;
+      usingFallbackAudio = false;
+
+      const audioEl = document.getElementById('fallback-audio');
+      if (audioEl) {
+        audioEl.pause();
+        audioEl.removeAttribute('src');
+      }
+
+      trackCounter++;
+      document.getElementById('exam-track-label').textContent = `Mystery Track #${trackCounter}`;
+      document.getElementById('recording-source-num').textContent = '1';
+      document.getElementById('curtain-rec-badge').textContent = 'Rec #1';
+      document.getElementById('time-current').textContent = formatTime(startSec);
+      document.getElementById('seek-slider').value = 0;
+
+      const vidId = getActiveVideoId(piece);
+      document.getElementById('direct-yt-link').href = `https://www.youtube.com/watch?v=${vidId}`;
+
+      // Populate Study Guide movement jump buttons
+      const movBar = document.getElementById('movement-jump-bar');
+      const movBtns = document.getElementById('movement-buttons');
+      if (piece.movements && piece.movements.length > 1) {
+        movBar.classList.remove('hidden');
+        movBtns.innerHTML = piece.movements.map(m => `
+          <button type="button" onclick="jumpToTimestamp(${m.sec})"
+            class="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-amber-600 hover:text-stone-950 text-amber-200 text-[11px] font-semibold border border-stone-700 transition">
+            ${m.label}
+          </button>
+        `).join('');
+      } else {
+        movBar.classList.add('hidden');
+        movBtns.innerHTML = '';
+      }
+
+      // Reset ear clue
+      const clueBox = document.getElementById('ear-clue-box');
+      const hintBtn = document.getElementById('hint-toggle-btn');
+      clueBox.textContent = piece.earClue;
+      clueBox.classList.add('hidden');
+      hintBtn.textContent = 'Reveal Ear Clue';
+
+      // Reset form fields & feedback styling
+      const form = document.getElementById('exam-form');
+      if (form) form.reset();
+      document.querySelectorAll('.question-block').forEach(block => {
+        block.classList.remove('border-emerald-500', 'bg-emerald-50/50', 'border-red-500', 'bg-red-50/50');
+        block.classList.add('border-stone-200/90', 'bg-white');
+      });
+      document.querySelectorAll('.feedback-msg').forEach(msg => {
+        msg.classList.add('hidden');
+        msg.textContent = '';
+      });
+      document.getElementById('exam-result-card').classList.add('hidden');
+      document.getElementById('submit-exam-btn').disabled = false;
+      document.getElementById('submit-exam-btn').classList.remove('opacity-50', 'cursor-not-allowed');
+
+      // Re-engage Blind Cover for new mystery piece
+      isBlindCoverOn = true;
+      document.getElementById('blind-icon').textContent = '🙈';
+      document.getElementById('blind-text').textContent = 'Blind Cover: ON';
+      updateTransportButtonsUI();
+      applyBlindCurtainState();
+
+      initOrLoadYouTubePlayer(vidId, startSec, autoPlay);
+    }
+
+    function loadNextExamPiece() {
+      const pool = getFilteredExamPool();
+      const candidates = pool.length > 1 ? pool.filter(p => p.id !== currentExamPiece?.id) : pool;
+      const next = candidates[Math.floor(Math.random() * candidates.length)] || REPERTOIRE[0];
+      prepareExamPieceUI(next, false, 0);
+      showToast('New mystery piece loaded! Press Play to listen.', '🎧');
+    }
+
+    function toggleEarClue() {
+      const box = document.getElementById('ear-clue-box');
+      const btn = document.getElementById('hint-toggle-btn');
+      const isHidden = box.classList.contains('hidden');
+      box.classList.toggle('hidden', !isHidden);
+      btn.textContent = isHidden ? 'Hide Ear Clue' : 'Reveal Ear Clue';
+    }
+
+    function gradeBlindExam(event) {
+      event.preventDefault();
+      if (!currentExamPiece || examGraded) return;
+      examGraded = true;
+
+      const checks = [
+        { id: 'ans-title', expected: currentExamPiece.title },
+        { id: 'ans-composer', expected: currentExamPiece.composer },
+        { id: 'ans-country', expected: currentExamPiece.country },
+        { id: 'ans-eraDate', expected: currentExamPiece.eraDate },
+        { id: 'ans-genre', expected: currentExamPiece.genre },
+        { id: 'ans-sacred', expected: currentExamPiece.sacredSecular },
+        { id: 'ans-liturgical', expected: currentExamPiece.liturgical },
+        { id: 'ans-language', expected: currentExamPiece.language },
+        { id: 'ans-texture', expected: currentExamPiece.texture },
+        { id: 'ans-topic', expected: currentExamPiece.topic }
+      ];
+
+      let score = 0;
+      checks.forEach(item => {
+        const selectEl = document.getElementById(item.id);
+        const block = selectEl.closest('.question-block');
+        const msgEl = block.querySelector('.feedback-msg');
+        const userVal = selectEl.value;
+        const isCorrect = userVal === item.expected;
+
+        block.classList.remove('border-stone-200/90', 'bg-white');
+        msgEl.classList.remove('hidden');
+
+        if (isCorrect) {
+          score++;
+          block.classList.add('border-emerald-500', 'bg-emerald-50/50');
+          msgEl.className = 'feedback-msg text-xs font-semibold text-emerald-700 mt-1';
+          msgEl.textContent = '✓ Correct!';
+        } else {
+          block.classList.add('border-red-500', 'bg-red-50/50');
+          msgEl.className = 'feedback-msg text-xs font-semibold text-red-700 mt-1';
+          msgEl.textContent = `✗ Correct Answer: ${item.expected}`;
+        }
+      });
+
+      sessionPoints += score;
+      sessionTotal += 10;
+      document.getElementById('session-score').textContent = `${sessionPoints} / ${sessionTotal} pts`;
+
+      const prevBest = masteryMap[currentExamPiece.id] || 0;
+      if (score > prevBest) {
+        masteryMap[currentExamPiece.id] = score;
+        try {
+          localStorage.setItem('music_hist_mastery_v1', JSON.stringify(masteryMap));
+        } catch (e) {}
+      }
+      updateMasteryUI();
+
+      // Reveal title & summary
+      isBlindCoverOn = false;
+      document.getElementById('blind-icon').textContent = '👁️';
+      document.getElementById('blind-text').textContent = 'Blind Cover: OFF';
+      applyBlindCurtainState();
+
+      document.getElementById('result-score-badge').textContent = `You scored ${score} / 10`;
+      document.getElementById('result-piece-title').textContent = `${currentExamPiece.title} — ${currentExamPiece.composer}`;
+      document.getElementById('result-piece-summary').textContent = `${currentExamPiece.eraDate} • ${currentExamPiece.country} • ${currentExamPiece.sacredSecular} (${currentExamPiece.liturgicalNote}) • ${currentExamPiece.language}`;
+      document.getElementById('exam-result-card').classList.remove('hidden');
+
+      const submitBtn = document.getElementById('submit-exam-btn');
+      submitBtn.disabled = true;
+      submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+    }
+
+    function updateMasteryUI() {
+      const masteredCount = REPERTOIRE.filter(p => (masteryMap[p.id] || 0) >= 8).length;
+      const countEl = document.getElementById('mastery-count');
+      if (countEl) countEl.textContent = `${masteredCount}/14`;
+    }
+
+    // =========================================================================
+    // MODE 2: STUDY GUIDE & MASTER MATRIX
+    // =========================================================================
+    function filterStudyGuide(category) {
+      studyFilter = category;
+      document.querySelectorAll('.study-filter-btn').forEach(btn => {
+        btn.classList.remove('bg-stone-900', 'text-amber-50');
+        btn.classList.add('bg-white', 'text-stone-700');
+      });
+      const active = document.getElementById(`filter-${category}`);
+      if (active) {
+        active.classList.remove('bg-white', 'text-stone-700');
+        active.classList.add('bg-stone-900', 'text-amber-50');
+      }
+      renderStudyCards();
+    }
+
+    function practicePieceFromStudy(pieceId, sec = 0) {
+      const piece = REPERTOIRE.find(p => p.id === pieceId);
+      if (!piece) return;
+      switchMode('exam');
+      prepareExamPieceUI(piece, true, sec);
+      showToast(`Loaded "${piece.title}" in Blind Exam Studio!`, '🎧');
+    }
+
+    function renderStudyCards() {
+      const grid = document.getElementById('study-cards-grid');
+      if (!grid) return;
+      const query = (document.getElementById('study-search')?.value || '').trim().toLowerCase();
+
+      const filtered = REPERTOIRE.filter(p => {
+        const matchesCat = studyFilter === 'ALL' || p.studyCategory === studyFilter;
+        if (!matchesCat) return false;
+        if (!query) return true;
+        const haystack = `${p.title} ${p.composer} ${p.country} ${p.eraDate} ${p.genre} ${p.language} ${p.topic} ${p.texture} ${p.sacredSecular}`.toLowerCase();
+        return haystack.includes(query);
+      });
+
+      grid.innerHTML = filtered.map(p => {
+        const bestScore = masteryMap[p.id];
+        const masteryTag = bestScore >= 8
+          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">★ Mastered (${bestScore}/10)</span>`
+          : (bestScore !== undefined
+            ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-semibold">Best: ${bestScore}/10</span>`
+            : `<span class="px-2 py-0.5 rounded-full bg-stone-100 text-stone-500 text-[11px]">Unpracticed</span>`);
+
+        const movementChips = (p.movements || []).map(m => `
+          <button type="button" onclick="practicePieceFromStudy('${p.id}', ${m.sec})"
+            class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-600 hover:text-white text-amber-900 border border-amber-300/80 text-[11px] font-semibold transition">
+            ▶ ${m.label}
+          </button>
+        `).join('');
+
+        return `
+          <article class="bg-white rounded-2xl border border-stone-200/90 shadow-sm p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-lg bg-stone-900 text-amber-200">${p.studyCategory}</span>
+                ${masteryTag}
+              </div>
+
+              <div>
+                <h3 class="font-serif-display text-xl sm:text-2xl font-bold text-stone-900 leading-snug">${p.title}</h3>
+                <p class="text-xs sm:text-sm font-semibold text-red-900">${p.composer} • ${p.country}</p>
+              </div>
+
+              <dl class="grid grid-cols-2 gap-2 text-xs bg-stone-50 p-3 rounded-xl border border-stone-200/70">
+                <div><dt class="text-stone-400 font-semibold uppercase text-[10px]">Era / Date</dt><dd class="font-medium text-stone-800">${p.eraDate}</dd></div>
+                <div><dt class="text-stone-400 font-semibold uppercase text-[10px]">Genre</dt><dd class="font-medium text-stone-800">${p.genre}</dd></div>
+                <div><dt class="text-stone-400 font-semibold uppercase text-[10px]">Sacred / Liturgical</dt><dd class="font-medium text-stone-800">${p.sacredSecular} • ${p.liturgicalNote}</dd></div>
+                <div><dt class="text-stone-400 font-semibold uppercase text-[10px]">Language</dt><dd class="font-medium text-stone-800">${p.language}</dd></div>
+                <div class="col-span-2"><dt class="text-stone-400 font-semibold uppercase text-[10px]">Texture</dt><dd class="font-medium text-stone-800">${p.texture}</dd></div>
+                <div class="col-span-2"><dt class="text-stone-400 font-semibold uppercase text-[10px]">Topic</dt><dd class="font-medium text-stone-800">${p.topic}</dd></div>
+              </dl>
+
+              <p class="text-xs text-stone-600 bg-amber-50/60 border border-amber-200/70 rounded-xl p-2.5">
+                <strong class="text-amber-900">👂 Ear Clue:</strong> ${p.earClue}
+              </p>
+            </div>
+
+            <div class="pt-2 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-1.5">${movementChips}</div>
+              <button type="button" onclick="openPlaylistModal('${p.id}')" class="text-[11px] font-semibold text-stone-500 hover:text-red-900 underline">
+                Edit Link ✎
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // MODE 3: RAPID-FIRE FLASHCARD DRILL
+    // =========================================================================
+    function nextFlashcard() {
+      const focus = document.getElementById('drill-focus')?.value || 'composer';
+      const candidates = REPERTOIRE.filter(p => p.id !== currentDrillPiece?.id);
+      currentDrillPiece = candidates[Math.floor(Math.random() * candidates.length)] || REPERTOIRE[0];
+      isDrillFlipped = false;
+
+      const front = document.getElementById('drill-front');
+      const back = document.getElementById('drill-back');
+      front.classList.remove('hidden');
+      back.classList.add('hidden');
+      document.getElementById('drill-category-tag').textContent = 'PROMPT';
+      document.getElementById('drill-side-badge').textContent = 'Front';
+
+      const p = currentDrillPiece;
+      const promptEl = document.getElementById('drill-prompt');
+      const subEl = document.getElementById('drill-subprompt');
+      const ansEl = document.getElementById('drill-answer');
+      const detailEl = document.getElementById('drill-answer-detail');
+
+      if (focus === 'composer') {
+        promptEl.textContent = p.title;
+        subEl.textContent = 'Name the Composer and Origin Country';
+        ansEl.textContent = `${p.composer} (${p.country})`;
+        detailEl.textContent = `${p.eraDate} • ${p.genre}`;
+      } else if (focus === 'era') {
+        promptEl.textContent = `${p.title} — ${p.composer}`;
+        subEl.textContent = 'Identify the Era / Date and Genre';
+        ansEl.textContent = p.eraDate;
+        detailEl.textContent = `Genre: ${p.genre}`;
+      } else if (focus === 'sacred') {
+        promptEl.textContent = `${p.title} (${p.composer})`;
+        subEl.textContent = 'Is it Sacred or Secular? Liturgical or Non-Liturgical?';
+        ansEl.textContent = `${p.sacredSecular} • ${p.liturgical}`;
+        detailEl.textContent = p.liturgicalNote;
+      } else if (focus === 'texture') {
+        promptEl.textContent = `${p.title} (${p.composer})`;
+        subEl.textContent = 'Identify the Musical Texture and Language';
+        ansEl.textContent = p.texture;
+        detailEl.textContent = `Language: ${p.language}`;
+      } else {
+        promptEl.textContent = `"${p.earClue}"`;
+        subEl.textContent = 'Which Study Guide work matches this listening clue?';
+        ansEl.textContent = `${p.title} — ${p.composer}`;
+        detailEl.textContent = `${p.eraDate} • ${p.country} • ${p.genre}`;
+      }
+    }
+
+    function flipFlashcard() {
+      isDrillFlipped = !isDrillFlipped;
+      const front = document.getElementById('drill-front');
+      const back = document.getElementById('drill-back');
+      const tag = document.getElementById('drill-category-tag');
+      const side = document.getElementById('drill-side-badge');
+
+      if (isDrillFlipped) {
+        front.classList.add('hidden');
+        back.classList.remove('hidden');
+        tag.textContent = 'ANSWER KEY';
+        side.textContent = 'Back';
+      } else {
+        front.classList.remove('hidden');
+        back.classList.add('hidden');
+        tag.textContent = 'PROMPT';
+        side.textContent = 'Front';
+      }
+    }
+
+    function recordDrillResult(gotIt) {
+      drillStreak = gotIt ? drillStreak + 1 : 0;
+      drillCount++;
+      document.getElementById('drill-streak').textContent = drillStreak;
+      document.getElementById('drill-counter').textContent = drillCount;
+      nextFlashcard();
+    }
+
+    // =========================================================================
+    // CUSTOM PLAYLIST LINKS MODAL
+    // =========================================================================
+    function openPlaylistModal(focusPieceId = null) {
+      const modal = document.getElementById('playlist-modal');
+      const list = document.getElementById('playlist-modal-list');
+      if (!modal || !list) return;
+
+      list.innerHTML = REPERTOIRE.map(p => {
+        const currentVal = customLinksMap[p.id] || '';
+        return `
+          <div id="modal-row-${p.id}" class="p-3 rounded-xl bg-white border ${focusPieceId === p.id ? 'border-amber-500 ring-2 ring-amber-400/40' : 'border-stone-200'} space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-stone-900">${p.title}</span>
+              <span class="text-[11px] text-stone-500">${p.composer}</span>
+            </div>
+            <input type="text" data-piece-id="${p.id}" value="${currentVal.replace(/"/g, '&quot;')}"
+              placeholder="Default YouTube ID: ${p.ytIds[0]} (or paste full YouTube URL)"
+              class="custom-link-input w-full rounded-lg border border-stone-300 bg-stone-50 px-3 py-1.5 text-xs font-mono text-stone-800 focus:border-red-800 outline-none" />
+          </div>
+        `;
+      }).join('');
+
+      modal.classList.remove('hidden');
+      if (focusPieceId) {
+        setTimeout(() => {
+          document.getElementById(`modal-row-${focusPieceId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 60);
+      }
+    }
+
+    function closePlaylistModal() {
+      document.getElementById('playlist-modal')?.classList.add('hidden');
+    }
+
+    function saveCustomLinks() {
+      document.querySelectorAll('.custom-link-input').forEach(input => {
+        const pid = input.getAttribute('data-piece-id');
+        const val = input.value.trim();
+        if (val) {
+          customLinksMap[pid] = val;
+        } else {
+          delete customLinksMap[pid];
+        }
+      });
+      try {
+        localStorage.setItem('music_hist_custom_links_v1', JSON.stringify(customLinksMap));
+      } catch (e) {}
+      closePlaylistModal();
+      if (currentExamPiece) {
+        prepareExamPieceUI(currentExamPiece, false, 0);
+      }
+      showToast('Saved custom YouTube links!', '✓');
+    }
+
+    function resetCustomLinks() {
+      customLinksMap = {};
+      try {
+        localStorage.removeItem('music_hist_custom_links_v1');
+      } catch (e) {}
+      openPlaylistModal();
+      showToast('Reset all recordings to default links.', '↻');
+    }
+
+    // =========================================================================
+    // BOOTSTRAP ON PAGE LOAD
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.location.protocol === 'file:') {
+        document.getElementById('file-protocol-banner')?.classList.remove('hidden');
+      }
+      populateExamDropdowns();
+      updateMasteryUI();
+      renderStudyCards();
+      nextFlashcard();
+
+      const firstPiece = REPERTOIRE[Math.floor(Math.random() * REPERTOIRE.length)];
+      prepareExamPieceUI(firstPiece, false, 0);
+
+      if (!isSandboxedOrLocalEnv()) {
+        const tag = document.createElement('script');
+        tag.src = 'https://www.youtube.com/iframe_api';
+        tag.async = true;
+        document.head.appendChild(tag);
+      }
+    });
+  </script>
+</body>
+</html>
