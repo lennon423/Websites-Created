@@ -143,6 +143,11 @@
                 </button>
             </div>
         </div>
+        <nav id="classNavigation" class="max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-3 flex gap-2 overflow-x-auto" aria-label="Attendance classes">
+            <button type="button" class="class-nav-btn px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-colors" data-class-nav="sunday-school">Sunday School</button>
+            <button type="button" class="class-nav-btn px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-colors" data-class-nav="priesthood">Priesthood Class</button>
+            <button type="button" class="class-nav-btn px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-colors" data-class-nav="relief-society">Relief Society Class</button>
+        </nav>
     </header>
 
     <!-- Main Content Grid -->
@@ -156,7 +161,7 @@
                         <span class="w-1.5 h-1.5 rounded-full bg-indigo-600 animate-pulse"></span>
                         Self-Service Station
                     </span>
-                    <h2 class="text-xl font-bold text-slate-900">Sign In Here</h2>
+                    <h2 id="classFormTitle" class="text-xl font-bold text-slate-900">Sign In Here</h2>
                     <p class="text-sm text-slate-500 mt-1">Enter your full name below to record your attendance.</p>
                 </div>
 
@@ -414,12 +419,20 @@
         const STORAGE_KEY_TITLE = 'attendance_app_event_title_v1';
         const SHARED_API_URL = 'https://script.google.com/macros/s/AKfycbxakTTgTIZF3lgVOsIfs8zXeahyzmpZeblaFe64GvQMIyVP8DqlSda96zlUjAGDXy6bcA/exec';
         const STORAGE_KEY_CUSTOM_URL = 'attendance_app_qr_url_v1';
+        const CLASS_LIST = [
+            { id: 'sunday-school', label: 'Sunday School' },
+            { id: 'priesthood', label: 'Priesthood Class' },
+            { id: 'relief-society', label: 'Relief Society Class' }
+        ];
+        const getClassById = (id) => CLASS_LIST.find(item => item.id === id) || CLASS_LIST[0];
+        const initialClassId = new URLSearchParams(window.location.search).get('class');
+        let activeClassId = CLASS_LIST.some(item => item.id === initialClassId) ? initialClassId : 'sunday-school';
 
         // Application State
         let records = [];
         let localRecords = [];
         let sharedLoadPromise = null;
-        let eventTitle = 'General Attendance Check-In';
+        let eventTitle = '';
         let pendingDuplicateName = null;
         let confirmCallback = null;
         let toastTimeout = null;
@@ -480,6 +493,8 @@
         // Initialize App
         function init() {
             loadFromStorage();
+            setupClassNavigation();
+            applyClassTitle();
             updateClock();
             setInterval(updateClock, 1000);
             renderTable();
@@ -490,6 +505,57 @@
             fullNameInput.focus();
         }
 
+        function setupClassNavigation() {
+            document.querySelectorAll('[data-class-nav]').forEach(button => {
+                button.addEventListener('click', () => setActiveClass(button.dataset.classNav));
+            });
+            window.addEventListener('popstate', () => {
+                const fromUrl = new URLSearchParams(window.location.search).get('class');
+                setActiveClass(CLASS_LIST.some(item => item.id === fromUrl) ? fromUrl : 'sunday-school', false);
+            });
+            updateClassNavigation();
+        }
+
+        function updateClassNavigation() {
+            document.querySelectorAll('[data-class-nav]').forEach(button => {
+                const selected = button.dataset.classNav === activeClassId;
+                button.setAttribute('aria-pressed', String(selected));
+                button.classList.toggle('bg-indigo-600', selected);
+                button.classList.toggle('text-white', selected);
+                button.classList.toggle('bg-slate-100', !selected);
+                button.classList.toggle('text-slate-700', !selected);
+                button.classList.toggle('hover:bg-slate-200', !selected);
+            });
+        }
+
+        function applyClassTitle() {
+            const classLabel = getClassById(activeClassId).label;
+            const savedTitle = localStorage.getItem(STORAGE_KEY_TITLE + '_' + activeClassId);
+            eventTitle = savedTitle && savedTitle.trim() ? savedTitle.trim() : classLabel + ' Attendance Check-In';
+            eventTitleDisplay.textContent = eventTitle;
+            document.title = getClassById(activeClassId).label + ' Attendance';
+            qrPosterTitle.textContent = eventTitle;
+            const classTitle = document.getElementById('classFormTitle');
+            if (classTitle) classTitle.textContent = 'Sign In for ' + classLabel;
+        }
+
+        function setActiveClass(classId, updateUrl = true) {
+            if (!CLASS_LIST.some(item => item.id === classId)) return;
+            activeClassId = classId;
+            if (updateUrl) {
+                const url = new URL(window.location.href);
+                url.searchParams.set('class', activeClassId);
+                window.history.pushState({}, '', url);
+            }
+            applyClassTitle();
+            updateClassNavigation();
+            const activeLocalRecords = localRecords.filter(record => (record.classId || 'sunday-school') === activeClassId);
+            records = [...activeLocalRecords];
+            renderTable();
+            initQrCodeSetup();
+            loadSharedRecords().catch(() => showToast('Could not refresh this class attendance list.'));
+        }
+
         // Keep older device-only records visible while new check-ins use the shared sheet.
         function loadFromStorage() {
             try {
@@ -497,17 +563,22 @@
                 if (savedRecords) {
                     const parsedRecords = JSON.parse(savedRecords);
                     if (Array.isArray(parsedRecords)) {
-                        localRecords = parsedRecords.map(record => ({ ...record, localOnly: true }));
-                        records = [...localRecords];
+                        localRecords = parsedRecords.map(record => ({
+                            ...record,
+                            classId: record.classId || 'sunday-school',
+                            localOnly: true
+                        }));
+                        records = localRecords.filter(record => record.classId === activeClassId);
                     }
                 }
-                const savedTitle = localStorage.getItem(STORAGE_KEY_TITLE);
+                const savedTitle = localStorage.getItem(STORAGE_KEY_TITLE + '_' + activeClassId);
                 if (savedTitle && savedTitle.trim()) {
                     eventTitle = savedTitle.trim();
                 }
             } catch (e) {
                 console.error('Failed to load attendance data from storage:', e);
             }
+            if (!eventTitle) eventTitle = getClassById(activeClassId).label + ' Attendance Check-In';
             eventTitleDisplay.textContent = eventTitle;
         }
 
@@ -516,6 +587,7 @@
             if (sharedLoadPromise) return sharedLoadPromise;
 
             sharedLoadPromise = new Promise((resolve, reject) => {
+                const requestClassId = activeClassId;
                 const callbackName = 'attendanceSync' + Date.now() + Math.floor(Math.random() * 100000);
                 const script = document.createElement('script');
                 let finished = false;
@@ -535,12 +607,18 @@
                         reject(new Error('Shared attendance response was invalid.'));
                         return;
                     }
+                    if (requestClassId !== activeClassId) {
+                        setTimeout(() => loadSharedRecords().catch(() => {}), 0);
+                        resolve(records);
+                        return;
+                    }
 
-                    const localIds = new Set(localRecords.map(record => String(record.id)));
+                    const activeLocalRecords = localRecords.filter(record => (record.classId || 'sunday-school') === activeClassId);
+                    const localIds = new Set(activeLocalRecords.map(record => String(record.id)));
                     const sharedRecords = payload.records
                         .filter(record => !localIds.has(String(record.id)))
                         .map(record => ({ ...record, localOnly: false }));
-                    records = [...localRecords, ...sharedRecords]
+                    records = [...activeLocalRecords, ...sharedRecords]
                         .sort((a, b) => (Number(a.timestamp) || 0) - (Number(b.timestamp) || 0));
                     renderTable();
                     resolve(records);
@@ -556,7 +634,7 @@
                     reject(new Error('Timed out while loading shared attendance.'));
                 }, 12000);
 
-                script.src = SHARED_API_URL + '?callback=' + callbackName + '&_=' + Date.now();
+                script.src = SHARED_API_URL + '?className=' + encodeURIComponent(requestClassId) + '&callback=' + callbackName + '&_=' + Date.now();
                 document.head.appendChild(script);
             });
 
@@ -568,7 +646,7 @@
             return fetch(SHARED_API_URL, {
                 method: 'POST',
                 mode: 'no-cors',
-                body: new URLSearchParams({ name })
+                body: new URLSearchParams({ name, className: activeClassId })
             }).then(() => {
                 setTimeout(() => {
                     loadSharedRecords().catch(() => showToast('Check-in was sent, but the shared list did not refresh yet.'));
@@ -600,7 +678,7 @@
                 eventTitleDisplay.textContent = eventTitle;
                 qrPosterTitle.textContent = eventTitle;
                 try {
-                    localStorage.setItem(STORAGE_KEY_TITLE, eventTitle);
+                    localStorage.setItem(STORAGE_KEY_TITLE + '_' + activeClassId, eventTitle);
                 } catch (e) {}
             }
             titleEditWrapper.classList.add('hidden');
@@ -706,7 +784,7 @@
 
             // Show Confirmation Banner
             confirmTitle.textContent = `Welcome, ${entry.fullName}!`;
-            confirmSubtitle.textContent = `Checked in on ${entry.date} at ${entry.time}`;
+            confirmSubtitle.textContent = `Checked in for ${getClassById(activeClassId).label} on ${entry.date} at ${entry.time}`;
             confirmationBanner.classList.remove('hidden');
 
             clearTimeout(bannerTimeout);
@@ -814,14 +892,16 @@
 
         // QR Code Setup & Dynamic Generation
         function getDefaultPageUrl() {
-            return window.location.href;
+            const url = new URL(window.location.href);
+            url.searchParams.set('class', activeClassId);
+            return url.toString();
         }
 
         function initQrCodeSetup() {
             qrPosterTitle.textContent = eventTitle;
             let initialUrl = getDefaultPageUrl();
             try {
-                const savedUrl = localStorage.getItem(STORAGE_KEY_CUSTOM_URL);
+                const savedUrl = localStorage.getItem(STORAGE_KEY_CUSTOM_URL + '_' + activeClassId);
                 if (savedUrl && savedUrl.trim()) {
                     initialUrl = savedUrl.trim();
                 }
@@ -896,9 +976,9 @@
             generateQrCode(val);
             try {
                 if (val && val !== getDefaultPageUrl()) {
-                    localStorage.setItem(STORAGE_KEY_CUSTOM_URL, val);
+                    localStorage.setItem(STORAGE_KEY_CUSTOM_URL + '_' + activeClassId, val);
                 } else {
-                    localStorage.removeItem(STORAGE_KEY_CUSTOM_URL);
+                    localStorage.removeItem(STORAGE_KEY_CUSTOM_URL + '_' + activeClassId);
                 }
             } catch (e) {}
         });
@@ -910,7 +990,7 @@
             updateLocalUrlWarning(defaultUrl);
             generateQrCode(defaultUrl);
             try {
-                localStorage.removeItem(STORAGE_KEY_CUSTOM_URL);
+                localStorage.removeItem(STORAGE_KEY_CUSTOM_URL + '_' + activeClassId);
             } catch (e) {}
             showToast('Reset to current page URL.');
         });
@@ -996,6 +1076,7 @@
             // Prepare clean rows in chronological order
             const worksheetData = records.map((rec, index) => ({
                 'Entry #': index + 1,
+                'Class': getClassById(activeClassId).label,
                 'Full Name': rec.fullName,
                 'Date': rec.date,
                 'Check-In Time': rec.time,
@@ -1007,6 +1088,7 @@
             // Auto-size columns nicely for Excel readability
             worksheet['!cols'] = [
                 { wch: 10 }, // Entry #
+                { wch: 22 }, // Class
                 { wch: 30 }, // Full Name
                 { wch: 16 }, // Date
                 { wch: 16 }, // Check-In Time
@@ -1027,12 +1109,13 @@
                 return;
             }
 
-            const headers = ['Entry #', 'Full Name', 'Date', 'Check-In Time', 'Session / Event'];
+            const headers = ['Entry #', 'Class', 'Full Name', 'Date', 'Check-In Time', 'Session / Event'];
             const csvRows = [headers.join(',')];
 
             records.forEach((rec, index) => {
                 const row = [
                     index + 1,
+                    `"${getClassById(activeClassId).label}"`,
                     `"${rec.fullName.replace(/"/g, '""')}"`,
                     `"${rec.date}"`,
                     `"${rec.time}"`,
