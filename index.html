@@ -228,7 +228,7 @@
                 <div class="mt-6 pt-5 border-t border-slate-100 flex items-start gap-2.5 text-xs text-slate-500">
                     <i data-lucide="shield-check" class="w-4 h-4 text-slate-400 shrink-0 mt-0.5"></i>
                     <p>
-                        All check-ins are saved automatically in your browser. Click <strong class="text-slate-700">Download Excel (.xlsx)</strong> at any time to export the spreadsheet.
+                        New check-ins are saved to the shared Google Sheet and appear on connected devices. Older entries saved only on this device remain here. Click <strong class="text-slate-700">Download Excel (.xlsx)</strong> to export the attendance list.
                     </p>
                 </div>
             </section>
@@ -239,7 +239,7 @@
                 <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h2 class="text-lg font-bold text-slate-900">Live Attendance Log</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Real-time list of checked-in participants</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Shared attendance list; refreshes across devices</p>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2">
@@ -262,11 +262,6 @@
                             <span>CSV</span>
                         </button>
 
-                        <!-- Clear All Button -->
-                        <button id="clearAllBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl transition-colors" title="Clear all records">
-                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                            <span>Clear</span>
-                        </button>
                     </div>
                 </div>
 
@@ -279,7 +274,6 @@
                                 <th class="py-3 px-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Full Name</th>
                                 <th class="py-3 px-4 text-xs font-semibold uppercase tracking-wider text-slate-500 hidden sm:table-cell">Date</th>
                                 <th class="py-3 px-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Check-In Time</th>
-                                <th class="py-3 px-4 text-xs font-semibold uppercase tracking-wider text-slate-500 text-right w-16">Action</th>
                             </tr>
                         </thead>
                         <tbody id="attendanceTableBody" class="divide-y divide-slate-100 text-sm">
@@ -294,7 +288,7 @@
                         </div>
                         <h3 class="text-sm font-semibold text-slate-800">No attendees checked in yet</h3>
                         <p class="text-xs text-slate-500 mt-1 max-w-xs mx-auto">
-                            Once someone fills out the check-in form on the left, their name and timestamp will appear here immediately.
+                            Once someone checks in, their name and timestamp will appear here within a few seconds.
                         </p>
                     </div>
 
@@ -418,10 +412,13 @@
         // Storage Keys
         const STORAGE_KEY_RECORDS = 'attendance_app_records_v1';
         const STORAGE_KEY_TITLE = 'attendance_app_event_title_v1';
+        const SHARED_API_URL = 'https://script.google.com/macros/s/AKfycbxakTTgTIZF3lgVOsIfs8zXeahyzmpZeblaFe64GvQMIyVP8DqlSda96zlUjAGDXy6bcA/exec';
         const STORAGE_KEY_CUSTOM_URL = 'attendance_app_qr_url_v1';
 
         // Application State
         let records = [];
+        let localRecords = [];
+        let sharedLoadPromise = null;
         let eventTitle = 'General Attendance Check-In';
         let pendingDuplicateName = null;
         let confirmCallback = null;
@@ -459,8 +456,6 @@
 
         const exportExcelBtn = document.getElementById('exportExcelBtn');
         const exportCsvBtn = document.getElementById('exportCsvBtn');
-        const clearAllBtn = document.getElementById('clearAllBtn');
-
         const confirmModal = document.getElementById('confirmModal');
         const modalTitle = document.getElementById('modalTitle');
         const modalMessage = document.getElementById('modalMessage');
@@ -488,17 +483,23 @@
             updateClock();
             setInterval(updateClock, 1000);
             renderTable();
+            loadSharedRecords().catch(() => showToast('Could not connect to the shared attendance sheet.'));
+            setInterval(() => loadSharedRecords().catch(() => {}), 5000);
             initQrCodeSetup();
             lucide.createIcons();
             fullNameInput.focus();
         }
 
-        // Load saved records and title from localStorage
+        // Keep older device-only records visible while new check-ins use the shared sheet.
         function loadFromStorage() {
             try {
                 const savedRecords = localStorage.getItem(STORAGE_KEY_RECORDS);
                 if (savedRecords) {
-                    records = JSON.parse(savedRecords);
+                    const parsedRecords = JSON.parse(savedRecords);
+                    if (Array.isArray(parsedRecords)) {
+                        localRecords = parsedRecords.map(record => ({ ...record, localOnly: true }));
+                        records = [...localRecords];
+                    }
                 }
                 const savedTitle = localStorage.getItem(STORAGE_KEY_TITLE);
                 if (savedTitle && savedTitle.trim()) {
@@ -510,13 +511,69 @@
             eventTitleDisplay.textContent = eventTitle;
         }
 
-        // Save records to localStorage
-        function saveRecords() {
-            try {
-                localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(records));
-            } catch (e) {
-                showToast('Warning: Could not save to browser storage.');
-            }
+        // Read shared attendance with JSONP because Apps Script redirects ContentService responses.
+        function loadSharedRecords() {
+            if (sharedLoadPromise) return sharedLoadPromise;
+
+            sharedLoadPromise = new Promise((resolve, reject) => {
+                const callbackName = 'attendanceSync' + Date.now() + Math.floor(Math.random() * 100000);
+                const script = document.createElement('script');
+                let finished = false;
+
+                const cleanup = () => {
+                    if (finished) return;
+                    finished = true;
+                    clearTimeout(timeoutId);
+                    delete window[callbackName];
+                    script.remove();
+                    sharedLoadPromise = null;
+                };
+
+                window[callbackName] = (payload) => {
+                    cleanup();
+                    if (!payload || !payload.ok || !Array.isArray(payload.records)) {
+                        reject(new Error('Shared attendance response was invalid.'));
+                        return;
+                    }
+
+                    const localIds = new Set(localRecords.map(record => String(record.id)));
+                    const sharedRecords = payload.records
+                        .filter(record => !localIds.has(String(record.id)))
+                        .map(record => ({ ...record, localOnly: false }));
+                    records = [...localRecords, ...sharedRecords]
+                        .sort((a, b) => (Number(a.timestamp) || 0) - (Number(b.timestamp) || 0));
+                    renderTable();
+                    resolve(records);
+                };
+
+                script.onerror = () => {
+                    cleanup();
+                    reject(new Error('Could not load the shared attendance sheet.'));
+                };
+
+                const timeoutId = setTimeout(() => {
+                    cleanup();
+                    reject(new Error('Timed out while loading shared attendance.'));
+                }, 12000);
+
+                script.src = SHARED_API_URL + '?callback=' + callbackName + '&_=' + Date.now();
+                document.head.appendChild(script);
+            });
+
+            return sharedLoadPromise;
+        }
+
+        // Send a check-in to the shared Google Sheet.
+        function submitSharedCheckIn(name) {
+            return fetch(SHARED_API_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                body: new URLSearchParams({ name })
+            }).then(() => {
+                setTimeout(() => {
+                    loadSharedRecords().catch(() => showToast('Check-in was sent, but the shared list did not refresh yet.'));
+                }, 1200);
+            });
         }
 
         // Update Date & Live Clock
@@ -639,9 +696,9 @@
                 timestamp: now.getTime()
             };
 
-            records.push(entry);
-            saveRecords();
-            renderTable();
+            submitSharedCheckIn(name).catch(() => {
+                showToast('Could not send the check-in. Please try again.');
+            });
 
             // Reset input & focus for next person
             fullNameInput.value = '';
@@ -703,16 +760,6 @@
                             ${escapeHtml(record.time)}
                         </span>
                     </td>
-                    <td class="py-3.5 px-4 text-right">
-                        <button
-                            type="button"
-                            data-delete-id="${record.id}"
-                            class="delete-row-btn p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
-                            title="Remove entry"
-                        >
-                            <i data-lucide="trash-2" class="w-4 h-4 pointer-events-none"></i>
-                        </button>
-                    </td>
                 `;
                 attendanceTableBody.appendChild(tr);
             });
@@ -730,48 +777,7 @@
         // Live Search Filter
         searchInput.addEventListener('input', renderTable);
 
-        // Delete Individual Record via Event Delegation
-        attendanceTableBody.addEventListener('click', (e) => {
-            const btn = e.target.closest('.delete-row-btn');
-            if (!btn) return;
-
-            const id = btn.getAttribute('data-delete-id');
-            const target = records.find(r => r.id === id);
-            if (!target) return;
-
-            openConfirmModal(
-                'Remove Entry?',
-                `Are you sure you want to delete "${target.fullName}" from the attendance log?`,
-                'Remove',
-                () => {
-                    records = records.filter(r => r.id !== id);
-                    saveRecords();
-                    renderTable();
-                    showToast(`Removed ${target.fullName}`);
-                }
-            );
-        });
-
-        // Clear All Records
-        clearAllBtn.addEventListener('click', () => {
-            if (records.length === 0) {
-                showToast('Attendance log is already empty.');
-                return;
-            }
-
-            openConfirmModal(
-                'Clear All Records?',
-                `This will permanently delete all ${records.length} attendance entries. Make sure you have downloaded the Excel file first.`,
-                'Clear All',
-                () => {
-                    records = [];
-                    saveRecords();
-                    renderTable();
-                    confirmationBanner.classList.add('hidden');
-                    showToast('All attendance records cleared.');
-                }
-            );
-        });
+        // Shared records are managed in the Google Sheet to keep public controls from deleting everyone's attendance.
 
         // Custom Modal Helpers
         function openConfirmModal(title, message, confirmLabel, onConfirm) {
